@@ -4,6 +4,9 @@ export const MANI_LANGS = [
   { code: 'en', label: 'EN', flag: '🇺🇸', name: '🍇 Fairy Docent Mani', speak: '🎙️ Listen', stop: '⏹ Stop', next: '✨ Tip', wineBtn: '🎙️ Mani Wine Guide', wineStop: '⏹ Stop Mani' },
   { code: 'ja', label: '日本語', flag: '🇯🇵', name: '🍇 妖精ガイド マニ', speak: '🎙️ 音声ガイド', stop: '⏹ 停止', next: '✨ ヒント', wineBtn: '🎙️ マニのワイン案内', wineStop: '⏹ 案内を止める' },
   { code: 'zh-TW', label: '繁體中文', flag: '🇹🇼', name: '🍇 葡萄精靈 瑪妮', speak: '🎙️ 語音導覽', stop: '⏹ 停止', next: '✨ 小提示', wineBtn: '🎙️ 瑪妮葡萄酒介紹', wineStop: '⏹ 停止導覽' },
+  { code: 'de', label: 'Deutsch', flag: '🇩🇪', name: '🍇 Weinfee Mani', speak: '🎙️ Anhören', stop: '⏹ Stopp', next: '✨ Tipp', wineBtn: '🎙️ Manis Weinführung', wineStop: '⏹ Stopp' },
+  { code: 'fr', label: 'Français', flag: '🇫🇷', name: '🍇 Fée du vin Mani', speak: '🎙️ Écouter', stop: '⏹ Arrêter', next: '✨ Astuce', wineBtn: '🎙️ Guide vin de Mani', wineStop: '⏹ Arrêter' },
+  { code: 'it', label: 'Italiano', flag: '🇮🇹', name: '🍇 Fatina del vino Mani', speak: '🎙️ Ascolta', stop: '⏹ Stop', next: '✨ Consiglio', wineBtn: '🎙️ Guida vini di Mani', wineStop: '⏹ Stop' },
 ];
 
 export const MANI_SCRIPTS = {
@@ -271,4 +274,203 @@ export const MANI_SCRIPTS = {
       '快和大家一起舉杯，享受最歡樂的列車派對吧！'
     ],
   },
+  de: {
+    garden: [
+      'Hallo! Ich bin Mani, die kleine Traubenfee von Château Mani in Yeongdong! Tipp auf eine leuchtende Tür, um direkt einzutreten!',
+      'Klick oben auf die Luftansicht, um das ganze Weingut von oben zu entdecken!'
+    ],
+    gallery: [
+      'Willkommen in der Château Mani Weingalerie! Schau dir unbedingt das Neujahrs-Toast-Video 2027 auf der großen Leinwand an!',
+      'Tipp auf eine Weinflasche im Regal, um unsere acht besonderen Weine kennenzulernen!'
+    ],
+    tasting: [
+      'Hier ist die Weinprobe und der Shop! Probiere unsere Rot-, Weiß- und Roséweine aus echten Yeongdong-Trauben!',
+      'Entdecke auch unsere beliebten Geschenksets und privaten Weinkeller!'
+    ],
+    cellar: [
+      'Wow, ein zweihundert Meter langer Natur-Weintunnel! Bei kühlen dreizehn Grad das ganze Jahr über schlummert und reift der Wein hier perfekt!',
+      'Spaziere mit dem Schieberegler ganz entspannt an über hundert Eichenfässern vorbei!'
+    ],
+    footbath: [
+      'Zeit für das warme Weinfußbad! Tauche deine Füße in duftendes Traubenwasser und spüre, wie alle Müdigkeit verfliegt!',
+      'Super entspannend – und Kinder unter sieben Jahren sind kostenlos dabei!'
+    ],
+    restaurant: [
+      'Mmmh, das riecht köstlich! Im Gewächshaus-Weinrestaurant warten leckere Gerichte, perfekt abgestimmt auf Château Mani Wein!',
+      'Genieße ein Glas Wein direkt unter dem grünen Weinrebendach!'
+    ],
+    cafe: [
+      'Willkommen im gemütlichen Detox- und Meeting-Café! Hier kannst du dich über Enzyme und Mineralien informieren und entspannt plaudern!',
+      'Nimm Platz und gönn dir eine wohltuende Pause!'
+    ],
+    workshop: [
+      'Willkommen in der Kreativ-Werkstatt! Stelle deine eigene Weinseife mit Trauben-Polyphenolen her oder mixe würzigen Glühwein!',
+      'Ein tolles Andenken zum Selbstmachen und Mitnehmen!'
+    ],
+    room: [
+      'Schau mal, wie gemütlich unser Wine Stay mit Blick auf die Weinberge ist! Eine Nacht hier ist einfach traumhaft!',
+      'Durch das Fenster siehst du sogar das efeubewachsene Hauptgebäude!'
+    ],
+    sauna: [
+      'Tritt ein in unsere warme Zypressen-Heilsauna! Der sanfte Holzduft lässt jede Reisemüdigkeit im Nu verschwinden!',
+      'Der gemütlichste Abschluss für deinen Tag auf dem Weingut!'
+    ],
+    hall: [
+      'Hier sind die Weinakademie und die Vortragssäle für Workshops und spannende Weinkurse!',
+      'Gib unten deine Gruppengröße ein und sieh zu, wie sich die Bestuhlung magisch anpasst!'
+    ],
+    vineyard: [
+      'Willkommen in unserem sonnigen Weinberg in Yeongdong! Im August kannst du hier sogar süße Trauben direkt von der Rebe pflücken!',
+      'Probiere die Jahreszeiten-Buttons aus und erlebe den Weinberg das ganze Jahr über!'
+    ],
+    wedding: [
+      'Oh, wie romantisch! Unser traumhafter Hochzeitsgarten mitten zwischen den grünen Weinbergen!',
+      'Die Gartenmiete ist kostenlos, und die Feier findet direkt im Gewächshaus-Restaurant statt!'
+    ],
+    platform: [
+      'Tschu-tschu! Willkommen am Bahnsteig des Gugak-Weinzugs! Mach dich bereit für eine zauberhafte Zugfahrt mit koreanischer Musik und Wein!',
+      'Tipp auf die Zugtür, um in die gemütlichen Abteile einzusteigen!'
+    ],
+    car1: [
+      'Hier ist Wagen eins mit gemütlichen Privatabteilen für Familien und Paare! Genieß die Landschaft auf dem Weg nach Yeongdong!',
+      'Zwei-, Vier- und Sechs-Personen-Abteile machen die Fahrt besonders privat!'
+    ],
+    eventcar: [
+      'Juhu, Partyzeit! Willkommen in der Event-Weinbar in Wagen vier, wo Live-Gugak-Musik auf feinen Yeongdong-Wein trifft!',
+      'Erlebe die Bühnenshow mit einem kühlen Glas Wein in der Hand!'
+    ],
+  },
+  fr: {
+    garden: [
+      'Coucou ! Je suis Mani, la petite fée du raisin de Château Mani à Yeongdong ! Touche une porte lumineuse pour entrer dans chaque pavillon !',
+      'Clique en haut sur la vue aérienne pour admirer tout le domaine vu du ciel !'
+    ],
+    gallery: [
+      'Bienvenue dans la Galerie du Vin Château Mani ! Ne manque pas la vidéo des vœux 2027 sur le grand écran !',
+      'Touche les bouteilles exposées pour découvrir nos huit vins emblématiques !'
+    ],
+    tasting: [
+      'Voici l’espace dégustation et la boutique ! Goûte nos vins rouges, blancs et rosés élaborés avec les raisins de Yeongdong !',
+      'Découvre aussi nos jolis coffrets cadeaux et nos caves privées !'
+    ],
+    cellar: [
+      'Ouah, un tunnel à vin naturel de deux cents mètres ! À treize degrés toute l’année, le vin y dort paisiblement pour devenir délicieux !',
+      'Avance doucement entre plus de cent fûts de chêne avec le curseur !'
+    ],
+    footbath: [
+      'C’est l’heure du bain de pieds au vin bien chaud ! Plonge tes pieds dans l’eau parfumée au raisin et oublie toute fatigue !',
+      'Un pur bonheur, et c’est gratuit pour les enfants de moins de sept ans !'
+    ],
+    restaurant: [
+      'Mmm, ça sent trop bon ! Au restaurant sous la serre de vignes, savoure des plats délicieux accordés aux vins Château Mani !',
+      'Un verre de vin sous les vignes grimpantes, quel délice !'
+    ],
+    cafe: [
+      'Bienvenue dans notre doux café détox et rencontres ! Viens découvrir les enzymes et minéraux tout en faisant une pause agréable !',
+      'Installe-toi confortablement pour un moment tout en douceur !'
+    ],
+    workshop: [
+      'Bienvenue à l’atelier créatif ! Fabrique ton propre savon au vin riche en polyphénols de raisin ou prépare un bon vin chaud !',
+      'Un super souvenir fait main à emporter chez soi !'
+    ],
+    room: [
+      'Regarde ce charmant séjour Wine Stay face aux vignobles ! Passer une nuit ici, c’est un vrai rêve !',
+      'Par la fenêtre, on aperçoit même le château couvert de lierre !'
+    ],
+    sauna: [
+      'Entre dans notre doux sauna bien-être en cyprès ! Son parfum boisé apaise toute la fatigue du voyage !',
+      'La façon la plus cocooning de finir ta journée au domaine !'
+    ],
+    hall: [
+      'Voici l’Académie du Vin et ses salles de conférence pour les ateliers et cours d’œnologie !',
+      'Entre le nombre d’invités ci-dessous pour voir les sièges se réorganiser comme par magie !'
+    ],
+    vineyard: [
+      'Bienvenue dans notre vignoble ensoleillé de Yeongdong ! En août, tu peux même cueillir de délicieux raisins frais !',
+      'Clique sur les saisons pour voir le vignoble changer au fil de l’année !'
+    ],
+    wedding: [
+      'Oh, c’est féerique ! Voici notre jardin de mariage en plein air entouré de vignes !',
+      'La location du jardin est gratuite, avec réception possible au restaurant sous la serre !'
+    ],
+    platform: [
+      'Tchou-tchou ! Bienvenue sur le quai du Train du Vin Gugak ! En route pour un voyage magique mêlant musique traditionnelle coréenne et vin !',
+      'Touche la porte du train pour découvrir les wagons !'
+    ],
+    car1: [
+      'Voici la voiture une avec ses salons privés pour familles et couples ! Admire le paysage en route vers Yeongdong !',
+      'Des cabines privées de deux, quatre ou six places pour un voyage tout confort !'
+    ],
+    eventcar: [
+      'Youpi, c’est la fête ! Bienvenue au bar à vin de la voiture quatre, où la musique Gugak en direct rencontre les vins de Yeongdong !',
+      'Profite du spectacle avec un bon verre à la main !'
+    ],
+  },
+  it: {
+    garden: [
+      'Ciao! Sono Mani, la piccola fatina dell’uva di Château Mani a Yeongdong! Tocca una porta luminosa per entrare subito in ogni padiglione!',
+      'Clicca in alto sulla vista aerea per ammirare tutta la tenuta dall’alto!'
+    ],
+    gallery: [
+      'Benvenuti nella Galleria del Vino Château Mani! Non perderti il video del brindisi 2027 sul grande schermo!',
+      'Tocca le bottiglie in mostra per scoprire i nostri otto vini più amati!'
+    ],
+    tasting: [
+      'Ecco la sala degustazione e lo shop! Assaggia i nostri vini rossi, bianchi e rosati nati dall’uva di Yeongdong!',
+      'Dai un’occhiata anche ai cofanetti regalo e alle cantine private!'
+    ],
+    cellar: [
+      'Wow, una galleria naturale del vino lunga duecento metri! A tredici gradi tutto l’anno, il vino riposa e matura alla perfezione!',
+      'Passeggia lentamente tra oltre cento botti di rovere con il cursore!'
+    ],
+    footbath: [
+      'È il momento del caldo pediluvio al vino! Immergi i piedi nell’acqua profumata d’uva e senti sparire ogni stanchezza!',
+      'Super rilassante, e i bimbi sotto i sette anni entrano gratis!'
+    ],
+    restaurant: [
+      'Mmm, che profumino! Nel ristorante in serra sotto le viti puoi gustare piatti deliziosi abbinati ai vini Château Mani!',
+      'Un calice di vino sotto il pergolato d’uva è pura magia!'
+    ],
+    cafe: [
+      'Benvenuti nel nostro accogliente caffè detox e incontri! Scopri enzimi e minerali mentre ti godi una pausa rilassante!',
+      'Accomodati al tavolo per un momento di puro benessere!'
+    ],
+    workshop: [
+      'Benvenuti nel laboratorio creativo! Crea il tuo sapone al vino ricco di polifenoli dell’uva oppure prepara un caldo vin brulé!',
+      'Un ricordo fatto a mano tutto da portare a casa!'
+    ],
+    room: [
+      'Guarda che accogliente Wine Stay affacciato sui vigneti! Dormire qui una notte è davvero un sogno!',
+      'Dalla finestra si vede persino il castello avvolto dall’edera!'
+    ],
+    sauna: [
+      'Entra nella nostra calda sauna benessere al cipresso! Il profumo del legno scioglie in un attimo la fatica del viaggio!',
+      'Il modo più dolce per concludere la giornata in cantina!'
+    ],
+    hall: [
+      'Questa è l’Accademia del Vino con le sale per workshop e corsi divertenti sul vino!',
+      'Inserisci qui sotto il numero di ospiti e guarda i posti cambiare come per magia!'
+    ],
+    vineyard: [
+      'Benvenuti nel nostro vigneto soleggiato di Yeongdong! Ad agosto puoi persino raccogliere dolci grappoli d’uva fresca!',
+      'Prova i pulsanti delle stagioni per vedere il vigneto trasformarsi tutto l’anno!'
+    ],
+    wedding: [
+      'Oh, che meraviglia! Ecco il nostro romantico giardino per matrimoni immerso tra i vigneti!',
+      'Il giardino è gratuito e il ricevimento si può fare nel ristorante in serra!'
+    ],
+    platform: [
+      'Ciuf-ciuf! Benvenuti al binario del Treno del Vino Gugak! Preparati a un viaggio magico tra musica tradizionale coreana e buon vino!',
+      'Tocca la porta del treno per salire a bordo!'
+    ],
+    car1: [
+      'Ecco la carrozza uno con accoglienti salottini privati per famiglie e coppie! Goditi il panorama verso Yeongdong!',
+      'Cabine private da due, quattro e sei posti per un viaggio speciale!'
+    ],
+    eventcar: [
+      'Evviva, si festeggia! Benvenuti al wine bar eventi della carrozza quattro, dove la musica Gugak dal vivo incontra i vini di Yeongdong!',
+      'Brinda con noi mentre ti godi lo spettacolo dal vivo!'
+    ],
+  },
 };
+
