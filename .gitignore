@@ -1,0 +1,36 @@
+# OS & Editor
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+.vscode/
+.idea/
+
+# Environment & Secrets
+.env
+.env.*
+*.key
+*.pem
+
+# Python / Node
+__pycache__/
+*.pyc
+.venv/
+venv/
+node_modules/
+npm-debug.log*
+
+# Heavy local production / render sources (already exported to web3d/assets/)
+blender-shot/
+gallery-video/
+사진 이미지/
+
+# Large promotional recordings (>100MB GitHub limit, not used by web3d app)
+web3d/promo-*.mp4
+web3d/promo-*.jpg
+
+# Temp / raw audio
+web3d/assets/audio/mani/*.wav
+web3d/assets/audio/mani/_tmp_*
+*.tmp
+*.log

@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>와인코리아 3D MR 가상체험관 · 샤토마니 와이너리</title>
+<meta name="description" content="충북 영동 와인코리아(샤토마니) 와이너리를 3D로 미리 둘러보고 투어·족욕·숙박·강의장·국악와인열차를 예약하세요.">
+<meta name="theme-color" content="#2a0a14">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<meta property="og:type" content="website">
+<meta property="og:title" content="와인코리아 3D MR 가상체험관 · 샤토마니 와이너리">
+<meta property="og:description" content="포도 요정 도슨트 마니와 함께 충북 영동 샤토마니 와이너리를 3D로 미리 걸어보세요.">
+<meta property="og:image" content="assets/mascot/mani_hero.jpg">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="scene"></div>
+<div id="pins" aria-label="장소 핀"></div>
+<div id="fade"></div>
+
+<!-- Loader / intro -->
+<section id="loader">
+  <div class="loader-in">
+    <div class="brand-mark">
+      <div class="bm-top">CHÂTEAU MANI</div>
+      <div class="bm-bottle"></div>
+      <div class="bm-bot">WINE KOREA</div>
+    </div>
+    <h1>영동의 와인, <em>발효의 시간을 걷다</em></h1>
+    <p class="lead">샤토마니 본관 정원에서 문을 열고, 동마다 이어진 공간을 실제 문과 통로로 걸어 다니는 3D MR 가상체험관</p>
+    <ul class="facts" id="facts"></ul>
+    <div class="progress"><i id="progBar"></i></div>
+    <div class="progress-label" id="progLabel">3D 와이너리를 짓는 중…</div>
+    <div class="start-row" id="startRow" hidden>
+      <button class="btn gold big" id="btnStartVoice">🎙️ 3D MR 가상체험 시작 (음성 가이드)</button>
+      <button class="btn ghost big" id="btnStartQuiet">조용히 걸어 보기</button>
+    </div>
+    <p class="fine">드래그: 둘러보기 · 바닥 클릭 · 휠 · WASD: 걷기 · 빛나는 문: 다음 공간</p>
+  </div>
+</section>
+
+<!-- Common bar (기획서 05) -->
+<header id="topbar">
+  <div class="tb-left">
+    <button class="logo" id="btnLogo" title="전체 조감도로">
+      <span class="lg-a">CHÂTEAU MANI</span><span class="lg-b">WINE KOREA</span>
+    </button>
+    <button class="btn pill" id="btnHub">⌂ 전체 조감도</button>
+  </div>
+  <div class="tb-right">
+    <button class="btn pill icon" id="btnDayNight" title="낮/저녁 바꾸기">☀️</button>
+    <button class="btn pill" id="btnVoice" aria-pressed="false">🎙️ <span>음성 가이드</span> <b>OFF</b></button>
+    <button class="btn pill hide-sm" id="btnAutoVoice" aria-pressed="true" title="이동 시 음성 자동 재생">자동재생 <b>ON</b></button>
+    <button class="btn pill hide-sm" id="btnCaption" aria-pressed="true">자막 <b>ON</b></button>
+    <button class="btn pill" id="btnToast">🥂 <span class="hide-xs">신년 축배</span></button>
+    <button class="btn gold pill" id="btnBook">투어·대관 예약</button>
+  </div>
+</header>
+
+<!-- Concept side panel -->
+<aside id="panel" aria-hidden="true">
+  <button class="panel-close" id="panelClose" aria-label="닫기">×</button>
+  <div class="panel-body" id="panelBody"></div>
+</aside>
+
+<!-- Zone / tool bar inside a concept -->
+<div id="zonebar" hidden></div>
+
+<!-- Captions -->
+<div id="caption" hidden><span id="captionText"></span></div>
+<div id="roomCap" hidden></div>
+
+<!-- Wine Fairy Docent "마니" -->
+<div id="mascot" hidden aria-label="와인 요정 도슨트 마니">
+  <div class="mascot-bubble" id="mascotBubble">
+    <div class="mascot-head">
+      <span class="mascot-name">🍇 요정 도슨트 마니</span>
+      <button class="mascot-x" id="mascotClose" title="말풍선 닫기">×</button>
+    </div>
+    <p id="mascotText">안녕하세요! 영동 샤토마니의 포도 요정 마니예요. 궁금한 공간으로 함께 걸어가 봐요!</p>
+    <div class="mascot-actions">
+      <button class="btn pill sm" id="mascotSpeak">🎙️ 음성 설명</button>
+      <button class="btn pill sm" id="mascotNext">✨ 다음 팁</button>
+    </div>
+  </div>
+  <button class="mascot-char" id="mascotBtn" title="마니와 대화하기">
+    <img id="mascotImg" src="assets/mascot/mani_wave.png" alt="포도 요정 마니">
+  </button>
+</div>
+
+<!-- Five concept tabs (PC bottom · mobile bottom fixed) -->
+<nav id="tabs" aria-label="5개 컨셉"></nav>
+
+<!-- Hint -->
+<div id="hint" hidden></div>
+
+<!-- Route map overlay (concept 5) -->
+<section id="route" hidden></section>
+
+<!-- Wine card -->
+<section id="wineCard" hidden></section>
+
+<!-- Booking drawer (기획서 09 BookingDrawer) -->
+<div id="drawerShade" hidden></div>
+<aside id="drawer" aria-hidden="true">
+  <div class="dr-head">
+    <h2>투어 · 대관 · 숙박 예약</h2>
+    <button class="panel-close" id="drawerClose" aria-label="닫기">×</button>
+  </div>
+  <form id="bookForm" novalidate>
+    <label>상품
+      <select name="product" id="fProduct"></select>
+    </label>
+    <p class="rule" id="fRule"></p>
+    <div class="row2">
+      <label>날짜 <input type="date" name="date" id="fDate" required></label>
+      <label>인원 <input type="number" name="people" id="fPeople" min="1" value="2" required></label>
+    </div>
+    <div class="row2" id="fKidsRow" hidden>
+      <label>7세 이하 (무료) <input type="number" name="kids" id="fKids" min="0" value="0"></label>
+      <span></span>
+    </div>
+    <div id="fHallRow" hidden>
+      <span class="lbl">강의장</span>
+      <div class="seg" id="fHall"></div>
+      <span class="lbl">좌석 배치</span>
+      <div class="seg" id="fLayout"></div>
+    </div>
+    <div class="row2" id="fStayRow" hidden>
+      <label>박 수 <input type="number" name="nights" id="fNights" min="1" value="1"></label>
+      <label>패키지 <select name="pkg" id="fPkg"><option value="">숙박만</option><option>족욕·투어 1박 2일 패키지</option><option>CEO 패키지 연계</option></select></label>
+    </div>
+    <div class="row2">
+      <label>이름 <input type="text" name="name" id="fName" autocomplete="name" required></label>
+      <label>연락처 <input type="tel" name="phone" id="fPhone" autocomplete="tel" placeholder="010-0000-0000" required></label>
+    </div>
+    <label>요청 사항 <textarea name="memo" id="fMemo" rows="2" placeholder="단체명, 식사(레스토랑) 여부, 도착 시간 등"></textarea></label>
+    <div class="estimate" id="fEstimate"></div>
+    <p class="err" id="fErr" role="alert"></p>
+    <button class="btn gold big wide" type="submit">예약 요청서 만들기</button>
+    <p class="fine">예약은 전화 접수로 확정됩니다 · ☎ <a href="tel:15446498">1544-6498</a> · <a href="tel:0437443211">043-744-3211</a> · 가격·조건은 변동 시 공지</p>
+  </form>
+  <div id="bookDone" hidden></div>
+</aside>
+
+<!-- CEO toast modal (기획서 08 트랙 B) -->
+<div id="modal" hidden>
+  <div class="modal-in">
+    <button class="panel-close" id="modalClose" aria-label="닫기">×</button>
+    <div class="modal-media" id="modalMedia"></div>
+    <div class="modal-foot">
+      <div><b>대표이사님 신년 축배</b> · 2026 마무리 & 2027 새해 인사</div>
+      <div class="fine" id="modalNote"></div>
+    </div>
+  </div>
+</div>
+
+<div id="toastMsg" hidden></div>
+
+<script type="module" src="js/app.js?v=2"></script>
+</body>
+</html>
+

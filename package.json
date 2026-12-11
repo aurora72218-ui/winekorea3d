@@ -1,0 +1,11 @@
+{
+  "name": "winekorea-web3d",
+  "version": "1.0.0",
+  "private": true,
+  "description": "와인코리아(샤토마니) 3D MR 가상체험관",
+  "scripts": {
+    "dev": "npx -y http-server web3d -p 5173 -c-1 -o",
+    "preview": "npx -y http-server web3d -p 5173 -c-1",
+    "build": "echo Static Web3D assets ready in web3d/"
+  }
+}
