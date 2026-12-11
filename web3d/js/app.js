@@ -116,7 +116,7 @@ async function show(id, from = null, fromFade = false) {
   if (fromFade || $('#fade').classList.contains('on')) { await sleep(80); $('#fade').classList.remove('on'); }
   guide.stop();
   if (guide.on) {
-    if (id === 'gallery') guide.play('wine-story'); else playManiVoice(id);
+    playManiVoice(id);
   }
 }
 function playRoomVoice(id) {
@@ -201,7 +201,7 @@ function renderRoomUi(id) {
   let h = `<div class="zb-title"><span class="crumb" style="--c:${b.color}">${b.no} · ${b.name}</span> › ${m.title} <small>${idx}/${b.rooms.length}</small></div>`;
   if (b.rooms.length > 1) h += `<div class="zb-row">${b.rooms.map((r, i) => `<button class="btn pill ${r === id ? 'active' : ''}" data-room="${r}">${i + 1}. ${ROOMS[r].title.split('·')[0].trim()}</button>`).join('')}</div>`;
   const tools = [];
-  if (id === 'gallery') tools.push(`<button class="btn gold" data-wine-audio="1">🎙️ 와인 설명 듣기</button>`, `<button class="btn pill" data-act="toast">🥂 신년 축배 영상 크게</button>`);
+  if (id === 'gallery') tools.push(`<button class="btn gold" data-wine-audio="1">🎙️ 마니 와인 설명 듣기</button>`, `<button class="btn pill" data-act="toast">🥂 신년 축배 영상 크게</button>`);
   if (id === 'cellar') tools.push(`<div class="slider"><button class="btn gold" id="walkBtn" style="padding:.5em .9em">▶ 걷기</button><input id="walkU" type="range" min="0" max="1000" value="0"><span id="walkM">0m</span></div>`);
   if (id === 'vineyard') tools.push(...Object.entries(state.roomObj.vine.SEASONS).map(([k, s]) => `<button class="btn pill ${k === 'harvest' ? 'active' : ''}" data-season="${k}">${s.label}</button>`));
   if (id === 'hall') {
@@ -216,7 +216,7 @@ function renderRoomUi(id) {
   el.innerHTML = h;
   el.onclick = e => {
     const rb = e.target.closest('[data-room]'); if (rb && rb.dataset.room !== state.room) return go(rb.dataset.room, state.room);
-    if (e.target.closest('[data-wine-audio]')) return guide.play('wine-story', { force: true });
+    if (e.target.closest('[data-wine-audio]')) return playManiVoice(state.room || 'gallery', { toggle: true });
     const a = e.target.closest('[data-act]')?.dataset.act;
     if (a === 'toast') return openToast();
     if (a === 'panel') return renderPanel(state.room);
@@ -251,12 +251,12 @@ function renderPanel(id) {
   const progs = PROGRAMS.filter(p => (b.id === 'A' && ['tour', 'tasting', 'ceo'].includes(p.id)) || (b.id === 'B' && ['footbath', 'vinchaud', 'soap', 'febreze'].includes(p.id)) || (b.id === 'E' && ['grape', 'wedding'].includes(p.id)) || (b.id === 'D' && p.id === 'ceo'));
   let h = `<div class="p-kicker" style="--c:${b.color}"><i>${b.no === '00' ? '⌂' : +b.no}</i>${b.name}</div><h2>${m.title}</h2><p class="sub">${m.tag}</p><p>${m.cap}</p>`;
   if (m.photo) h += `<img class="photo" src="assets/photos/${m.photo}.jpg" alt="${m.title}" onerror="this.remove()"><div class="photo-cap">실제 사진</div>`;
-  if (id === 'gallery') h += `<div class="p-section">샤토마니 와인 ${WINES.length}종</div><p class="fine" style="margin-top:0">진열대의 병을 눌러 보세요. 선물세트 샤토1~4호 ${won(55000)}~${won(60000)}.</p><button class="btn pill" data-wine-audio="1">🎙️ 와인 설명 듣기</button>`;
+  if (id === 'gallery') h += `<div class="p-section">샤토마니 와인 ${WINES.length}종</div><p class="fine" style="margin-top:0">진열대의 병을 눌러 보세요. 선물세트 샤토1~4호 ${won(55000)}~${won(60000)}.</p><button class="btn pill" data-wine-audio="1">🎙️ 마니 와인 설명 듣기</button>`;
   if (progs.length) h += `<div class="p-section">체험 · 가격</div><div class="prog-list">${progs.map(p => `<div class="prog"><b>${p.name}</b><span class="pr">${p.price ? won(p.price) : '무료'}</span><p>${p.rule}</p></div>`).join('')}</div>`;
   const bookMap = { A: 'tour', B: 'footbath', C: 'stay', D: 'hall', E: 'grape', F: 'train', G: 'tour' };
   h += `<div class="p-actions"><button class="btn gold" data-book="${bookMap[b.id]}">예약하기</button><a class="btn pill" href="tel:${COMPANY.tel.replace(/-/g, '')}">☎ ${COMPANY.tel}</a></div>`;
   $('#panelBody').innerHTML = h; $('#panel').classList.add('on');
-  $('#panelBody').onclick = e => { if (e.target.closest('[data-wine-audio]')) return guide.play('wine-story', { force: true }); const bk = e.target.closest('[data-book]'); if (bk) openDrawer(bk.dataset.book); };
+  $('#panelBody').onclick = e => { if (e.target.closest('[data-wine-audio]')) return playManiVoice(state.room || 'gallery', { toggle: true }); const bk = e.target.closest('[data-book]'); if (bk) openDrawer(bk.dataset.book); };
 }
 
 function renderRoute() {
@@ -277,7 +277,7 @@ function renderRoute() {
 // ---------------------------------------------------------------- topbar
 function wireTopbar() {
   $('#btnHub').onclick = aerial; $('#btnLogo').onclick = () => go('garden');
-  $('#btnVoice').onclick = () => { setVoice(!guide.on); if (guide.on && state.room) { if (state.room === 'gallery') guide.play('wine-story'); else playRoomVoice(state.room); } };
+  $('#btnVoice').onclick = () => { setVoice(!guide.on); if (guide.on && state.room) playManiVoice(state.room); };
   $('#btnCaption').onclick = () => { guide.captionOn = !guide.captionOn; $('#btnCaption').setAttribute('aria-pressed', guide.captionOn); $('#btnCaption b').textContent = guide.captionOn ? 'ON' : 'OFF'; if (!guide.captionOn) $('#caption').hidden = true; };
   $('#btnToast').onclick = openToast;
   $('#btnBook').onclick = () => openDrawer();
@@ -286,7 +286,7 @@ function wireTopbar() {
   $('#modalClose').onclick = closeToast; $('#modal').onclick = e => { if (e.target.id === 'modal') closeToast(); };
   addEventListener('keydown', e => { if (e.key === 'Escape') { if (!$('#modal').hidden) closeToast(); else if ($('#drawer').classList.contains('on')) closeDrawer(); else $('#panel').classList.remove('on'); } });
 }
-function setVoice(on) { guide.on = on; $('#btnVoice').setAttribute('aria-pressed', on); $('#btnVoice b').textContent = on ? 'ON' : 'OFF'; if (!on) guide.stop(); }
+function setVoice(on) { guide.on = on; $('#btnVoice').setAttribute('aria-pressed', on); $('#btnVoice b').textContent = on ? 'ON' : 'OFF'; if (!on) { guide.stop(); stopManiVoice(); } }
 function say(msg, ms = 2200) { const el = $('#toastMsg'); el.textContent = msg; el.hidden = false; clearTimeout(say.t); say.t = setTimeout(() => el.hidden = true, ms); }
 function hint(msg) { const el = $('#hint'); if (!msg) { el.hidden = true; return; } el.textContent = msg; el.hidden = false; }
 
@@ -303,16 +303,16 @@ function showWine(w) {
   el.innerHTML = `<img src="assets/photos/wine_${w.id}.jpg" alt="${w.name}"><div><button class="panel-close" aria-label="닫기">×</button>
     <div class="k">${w.kind}</div><h3>${w.name}</h3><div class="fine" style="margin:0;color:#7a666b">${w.spec}</div>
     <p>${w.note}</p>${w.price ? `<div class="price">${won(w.price)}</div>` : ''}${w.offline ? '<div class="off">온라인 구매 불가 · 본사 현장 구매</div>' : ''}
-    <div class="p-actions" style="margin-top:8px">${buy}<button class="btn ghost" data-wine-audio="1">🎙️ 와인 설명 듣기</button><button class="btn ghost" data-tour="1">시음 예약</button></div></div>`;
+    <div class="p-actions" style="margin-top:8px">${buy}<button class="btn ghost" data-wine-audio="1">🎙️ 마니 와인 설명 듣기</button><button class="btn ghost" data-tour="1">시음 예약</button></div></div>`;
   el.hidden = false;
   el.querySelector('.panel-close').onclick = () => el.hidden = true;
-  el.querySelector('[data-wine-audio]').onclick = () => guide.play('wine-story', { force: true });
+  el.querySelector('[data-wine-audio]').onclick = () => playManiVoice(state.room || 'gallery', { toggle: true });
   el.querySelector('[data-tour]').onclick = () => openDrawer('tasting');
 }
 
 // toast video modal
 let stopToast = null;
-function openToast() { $('#modal').hidden = false; guide.stop(); stopToast = toast.mount($('#modalMedia'), $('#modalNote')); }
+function openToast() { $('#modal').hidden = false; guide.stop(); stopManiVoice(); stopToast = toast.mount($('#modalMedia'), $('#modalNote')); }
 function closeToast() { $('#modal').hidden = true; stopToast?.(); stopToast = null; }
 
 // ---------------------------------------------------------------- booking drawer
@@ -411,40 +411,58 @@ async function runFilm() {
 window.__WK__ = { world, state, go, aerial, fp, built };
 
 // ---------------------------------------------------------------- Wine Fairy Docent "마니"
+const MANI_AUDIO_MAP = {
+  garden: 'garden', gallery: 'gallery', tasting: 'tasting', cellar: 'tunnel',
+  footbath: 'footbath', restaurant: 'restaurant', cafe: 'restaurant', workshop: 'soap',
+  room: 'stay', sauna: 'stay', hall: 'academy', vineyard: 'vineyard', wedding: 'wedding',
+  platform: 'train', car1: 'train', eventcar: 'train',
+};
 const MANI_TIPS = {
   garden: ['안녕! 나는 영동 샤토마니의 포도 요정 마니야! 🍇 반짝이는 문을 톡 누르면 각 동으로 바로 들어갈 수 있어!', '오른쪽 위 [전체 조감도]를 누르면 와이너리 전체를 한눈에 내려다볼 수 있대!'],
-  gallery: ['여기는 샤토마니 와인 갤러리야! 🥂 위에 [신년 축배] 버튼이나 큰 화면에서 2027년 건배 영상 꼭 봐봐!', '아래 [음성 설명]을 누르면 마니가 다시 들려줄게!'],
-  tunnel: ['우와, 150m나 되는 천연 와인 토굴이야! 🍷 일 년 내내 시원해서 와인이 맛있게 잠자는 비밀 공간이래!', '오크통 사이를 천천히 걸으며 숙성의 향기를 상상해 봐!'],
+  gallery: ['여기는 샤토마니 와인 갤러리야! 🥂 위에 [신년 축배] 버튼이나 큰 화면에서 2027년 건배 영상 꼭 봐봐!', '진열대의 와인 병을 누르면 샤토마니 와인 8종 설명을 바로 볼 수 있어!'],
   tasting: ['여긴 와인 시음 판매장! 영동 캠벨얼리로 만든 샤토마니 레드, 화이트, 로제 와인을 다 만나볼 수 있어!'],
+  cellar: ['우와, 200m나 되는 천연 와인 토굴이야! 🍷 일 년 내내 13℃로 시원해서 와인이 맛있게 잠자는 비밀 공간이래!', '오크통 사이를 천천히 걸으며 숙성의 향기를 상상해 봐!'],
   footbath: ['따뜻한 와인 족욕장이야! ♨️ 포도향 솔솔 나는 물에 발을 퐁당 담그면 피로가 사르르 녹아!'],
   restaurant: ['맛있는 냄새! 🍽️ 와인 레스토랑에서는 샤토마니 와인이랑 딱 어울리는 멋진 요리를 먹을 수 있어!'],
-  soap: ['여기는 와인 비누 공방! 포도 폴리페놀이 듬뿍 들어간 나만의 예쁜 비누를 직접 만들어 볼 수 있대!'],
-  stay: ['포도밭이 쫙 펼쳐진 아늑한 와인 스테이야! 🏡 여기서 하룻밤 푹 쉬면 정말 행복할 거야!'],
-  academy: ['여긴 와인 아카데미와 강의장이야! 워크숍이랑 재미있는 와인 수업이 열리는 곳이지!'],
+  cafe: ['아늑한 해독·미팅 상담카페야! 효소랑 미네랄 상담도 받고 편하게 쉬어가자!'],
+  workshop: ['여기는 와인 비누·뱅쇼 체험 공방! 포도 폴리페놀이 듬뿍 들어간 나만의 예쁜 비누를 직접 만들어 볼 수 있대!'],
+  room: ['포도밭이 쫙 펼쳐진 아늑한 와인 스테이야! 🏡 여기서 하룻밤 푹 쉬면 정말 행복할 거야!'],
+  sauna: ['따뜻한 편백 힐링 사우나야! 와인 투어 뒤에 피로를 싹 풀어보자!'],
+  hall: ['여긴 와인 아카데미와 강의장이야! 워크숍이랑 재미있는 와인 수업이 열리는 곳이지!'],
   vineyard: ['햇살 쨍쨍한 영동 포도밭이야! 🍇 가을에는 주렁주렁 열린 포도를 직접 따는 체험도 한대!'],
   wedding: ['와아, 너무 예쁘다! 💐 포도밭을 배경으로 열리는 로맨틱한 야외 웨딩 가든이야!'],
-  train: ['칙칙폭폭! 🚂 영동 국악와인열차에 탔어! 신나는 국악이랑 와인이 함께하는 특별한 기차 여행 떠나자!'],
+  platform: ['칙칙폭폭! 🚂 영동 국악와인열차 승강장이야! 신나는 국악이랑 와인이 함께하는 특별한 기차 여행 떠나자!'],
+  car1: ['1호차 가족·연인 개별룸이야! 창밖 풍경 보면서 오붓하게 영동으로 달려가자!'],
+  eventcar: ['4호차 이벤트칸 와인바야! 신나는 국악 공연이랑 영동 와인을 함께 즐길 수 있어!'],
 };
 let maniTipIdx = 0;
+let maniPlaying = false;
 const maniAudio = new Audio();
 maniAudio.preload = 'none';
+function syncManiBtns(on) {
+  maniPlaying = on;
+  document.querySelectorAll('[data-wine-audio]').forEach(b => {
+    b.classList.toggle('active', on);
+    b.textContent = on ? '⏹ 마니 설명 멈춤' : '🎙️ 마니 와인 설명 듣기';
+  });
+}
 function stopManiVoice() {
   maniAudio.pause();
   maniAudio.currentTime = 0;
+  syncManiBtns(false);
 }
-function playManiVoice(roomId) {
-  const id = MANI_TIPS[roomId] ? roomId : 'garden';
+function playManiVoice(roomId, { toggle = false } = {}) {
+  const wasPlaying = maniPlaying && !maniAudio.paused;
+  if (toggle && wasPlaying) { stopManiVoice(); setManiPose('idle'); return; }
+  const key = MANI_AUDIO_MAP[roomId] || 'garden';
   guide.stop();
   stopManiVoice();
   setManiPose('talk');
-  maniAudio.src = `assets/audio/mani/mani_${id}.mp3?v=2`;
-  maniAudio.onended = () => setManiPose(id === 'gallery' ? 'cheer' : 'idle');
-  maniAudio.onerror = () => {
-    setManiPose('talk');
-    if (id === 'gallery') guide.play('wine-story');
-    else playRoomVoice(id);
-  };
-  maniAudio.play().catch(() => {});
+  syncManiBtns(true);
+  maniAudio.src = `assets/audio/mani/mani_${key}.mp3?v=2`;
+  maniAudio.onended = () => { syncManiBtns(false); setManiPose(roomId === 'gallery' ? 'cheer' : 'idle'); };
+  maniAudio.onerror = () => { syncManiBtns(false); playRoomVoice(roomId || 'garden'); };
+  maniAudio.play().catch(() => { syncManiBtns(false); });
 }
 function setManiPose(pose) {
   const img = $('#mascotImg');

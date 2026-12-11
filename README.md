@@ -32,3 +32,4 @@ git push -u origin main
 ## Vercel / Netlify 1클릭 배포
 - **Vercel**: GitHub 저장소 연결 시 `vercel.json`이 `web3d`를 자동 인식해 즉시 배포됩니다.
 - **Netlify**: GitHub 저장소 연결 시 `netlify.toml`이 `web3d`를 자동 인식해 즉시 배포됩니다.
+

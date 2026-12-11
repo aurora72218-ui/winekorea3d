@@ -2,5 +2,5 @@
   "_comment": "video: 와인갤러리 스크린·축배 팝업에 재생할 영상 경로. audio: assets/audio/<이름>.mp3 로 넣은 녹음 목록 (intro, concept1..5, wine-story, room-<공간id>).",
   "video": "assets/video/gallery-toast.mp4",
   "poster": "assets/video/gallery-toast-poster.jpg",
-  "audio": ["wine-story"]
+  "audio": []
 }
