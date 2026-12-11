@@ -324,3 +324,30 @@ body.film #topbar,body.film #tabs,body.film #panel,body.film #zonebar,body.film 
   .mascot-char { width: 80px; height: 98px; }
   .mascot-bubble { max-width: 215px; font-size: 12px; padding: 9px 10px; }
 }
+
+/* ---- Language Switcher (KO / EN / JA / ZH-TW) ---- */
+.lang-switch {
+  display: inline-flex; align-items: center; gap: 2px;
+  background: rgba(24, 8, 15, .72); border: 1px solid rgba(217, 178, 108, .35);
+  border-radius: 999px; padding: 2px; backdrop-filter: blur(8px);
+}
+.lang-btn {
+  background: transparent; border: 0; color: #e2d5c8; font-size: 11px; font-weight: 600;
+  padding: 4px 7px; border-radius: 999px; cursor: pointer; transition: background .2s, color .2s;
+  white-space: nowrap;
+}
+.lang-btn:hover { color: #fff; }
+.lang-btn.active { background: #c9973e; color: #1b0710; font-weight: 700; }
+.mascot-langs {
+  display: flex; gap: 4px; flex-wrap: wrap; margin: 0 0 8px;
+}
+.m-lang {
+  background: rgba(255, 255, 255, .08); border: 1px solid rgba(217, 178, 108, .28);
+  color: #e4d7ca; font-size: 10.5px; font-weight: 600; padding: 2px 7px;
+  border-radius: 999px; cursor: pointer; transition: all .18s;
+}
+.m-lang:hover { border-color: rgba(217, 178, 108, .7); color: #fff; }
+.m-lang.active { background: #e2b866; color: #1f0812; border-color: #e2b866; }
+@media (max-width: 780px) {
+  .lang-switch { display: none; }
+}

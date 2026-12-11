@@ -56,6 +56,12 @@
     <button class="btn pill" id="btnHub">⌂ 전체 조감도</button>
   </div>
   <div class="tb-right">
+    <div class="lang-switch" id="langSwitch" role="group" aria-label="언어 선택">
+      <button class="lang-btn active" data-lang="ko" title="한국어">🇰🇷 KO</button>
+      <button class="lang-btn" data-lang="en" title="English">🇺🇸 EN</button>
+      <button class="lang-btn" data-lang="ja" title="日本語">🇯🇵 JP</button>
+      <button class="lang-btn" data-lang="zh-TW" title="繁體中文 (台灣)">🇹🇼 繁中</button>
+    </div>
     <button class="btn pill icon" id="btnDayNight" title="낮/저녁 바꾸기">☀️</button>
     <button class="btn pill" id="btnVoice" aria-pressed="false">🎙️ <span>음성 가이드</span> <b>OFF</b></button>
     <button class="btn pill hide-sm" id="btnAutoVoice" aria-pressed="true" title="이동 시 음성 자동 재생">자동재생 <b>ON</b></button>
@@ -82,10 +88,16 @@
 <div id="mascot" hidden aria-label="와인 요정 도슨트 마니">
   <div class="mascot-bubble" id="mascotBubble">
     <div class="mascot-head">
-      <span class="mascot-name">🍇 요정 도슨트 마니</span>
+      <span class="mascot-name" id="mascotName">🍇 요정 도슨트 마니</span>
       <button class="mascot-x" id="mascotClose" title="말풍선 닫기">×</button>
     </div>
-    <p id="mascotText">안녕하세요! 영동 샤토마니의 포도 요정 마니예요. 궁금한 공간으로 함께 걸어가 봐요!</p>
+    <p id="mascotText">안녕! 나는 영동 샤토마니의 포도 요정 마니야! 반짝이는 문을 톡 누르면 각 동으로 바로 들어갈 수 있어!</p>
+    <div class="mascot-langs" id="mascotLangs">
+      <button class="m-lang active" data-lang="ko">한국어</button>
+      <button class="m-lang" data-lang="en">EN</button>
+      <button class="m-lang" data-lang="ja">日本語</button>
+      <button class="m-lang" data-lang="zh-TW">繁體中文</button>
+    </div>
     <div class="mascot-actions">
       <button class="btn pill sm" id="mascotSpeak">🎙️ 음성 설명</button>
       <button class="btn pill sm" id="mascotNext">✨ 다음 팁</button>
