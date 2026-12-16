@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>웨이크코리아 3D 가상체험관 · WAKE KOREA</title>
+<meta name="description" content="와인코리아 인프라 기반 글로벌 웰니스 플랫폼 웨이크코리아 3D — 오장 해독 프로그램, 실사 제품 쇼룸, 비즈니스 아카데미, 7개국어 요정 도슨트 마니, 24시간 AI 직원 센터">
+<meta name="theme-color" content="#c41230">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="css/wake.css">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="scene"></div>
+<div id="fade"></div>
+
+<!-- Loader / Intro -->
+<section id="loader">
+  <div class="loader-card">
+    <img class="brand-logo" src="assets/products/brand_hero.png" alt="WAKE KOREA" onerror="this.hidden=true">
+    <div class="badge-pill">WINE KOREA INFRASTRUCTURE · 2ND YEAR</div>
+    <h1 id="introTitle">WAKE KOREA 3D</h1>
+    <p class="lead" id="introSub">비움 · 채움 · 깨움 — 와인코리아 인프라 기반 2년차 글로벌 웰니스 플랫폼</p>
+    <div class="detox-teaser" id="introDetox">✨ 해독 시스템을 통해 가벼운 몸의 느낌으로 리프레시해요</div>
+    <div class="lang-row" id="introLangs"></div>
+    <div class="progress"><i id="progBar"></i></div>
+    <div class="start-row" id="startRow" hidden>
+      <button class="btn crimson big" id="btnStartVoice">🎙️ 웨이크코리아 3D 시작 (요정 음성)</button>
+      <button class="btn ghost big" id="btnStartQuiet">조용히 둘러보기</button>
+    </div>
+    <p class="fine" id="introHint">드래그: 둘러보기 · 바닥 터치/클릭: 부드럽게 이동 · 빛나는 문: 공간 이동</p>
+  </div>
+</section>
+
+<!-- WakeKorea Official Crimson Top Bar -->
+<header id="topbar">
+  <div class="crimson-nav" id="crimsonNav"></div>
+  <div class="hud-bar">
+    <div class="hud-left">
+      <button class="brand-chip" id="btnHome"><strong>WAKE</strong> <span>KOREA 3D</span></button>
+      <a class="btn pill sm" id="btnWineLink" href="../" title="와인코리아 3D로 이동">🍷 와인코리아 3D</a>
+    </div>
+    <div class="hud-right">
+      <div class="lang-switch" id="langSwitch"></div>
+      <button class="btn pill sm" id="btnVoice" aria-pressed="false">🎙️ <b>OFF</b></button>
+      <button class="btn gold sm" id="btnStaff">🤖 24시간 AI 직원 센터 (6명)</button>
+    </div>
+  </div>
+</header>
+
+<!-- Room Header & Context Bar -->
+<div id="roomBanner" hidden>
+  <div class="rb-title" id="rbTitle"></div>
+  <div class="rb-sub" id="rbSub"></div>
+  <div class="rb-actions" id="rbActions"></div>
+</div>
+
+<!-- Bottom 6-Zone Navigation Tabs -->
+<nav id="tabs" aria-label="웨이크코리아 3D 공간"></nav>
+
+<!-- Wine Fairy Docent "마니" (Reused 100% from WineKorea) -->
+<div id="mascot" hidden>
+  <div class="mascot-bubble" id="mascotBubble">
+    <div class="mascot-head">
+      <span class="mascot-name" id="mascotName">🍇 요정 도슨트 마니</span>
+      <button class="icon-x" id="mascotClose" aria-label="닫기">×</button>
+    </div>
+    <p id="mascotText"></p>
+    <div class="mascot-langs" id="mascotLangs"></div>
+    <div class="mascot-actions">
+      <button class="btn pill sm" id="mascotSpeak">🎙️ 음성 안내</button>
+      <button class="btn pill sm" id="mascotNext">✨ 다음 팁</button>
+    </div>
+  </div>
+  <button class="mascot-char" id="mascotBtn" title="마니와 대화하기">
+    <img id="mascotImg" src="../assets/mascot/mani_wave.png" alt="포도 요정 마니">
+  </button>
+</div>
+
+<!-- Right Interactive Drawer (Detox / Products / Business / Academy) -->
+<aside id="drawer" aria-hidden="true">
+  <div class="dr-head">
+    <h2 id="drTitle"></h2>
+    <button class="icon-x" id="drClose" aria-label="닫기">×</button>
+  </div>
+  <div class="dr-body" id="drBody"></div>
+</aside>
+
+<!-- 24/7 AI Staff Center Modal (6 Dedicated Staff Roles) -->
+<div id="staffModal" hidden>
+  <div class="staff-shell">
+    <div class="staff-head">
+      <div>
+        <h2 id="staffTitle">24시간 AI 직원 센터</h2>
+        <p id="staffSub"></p>
+      </div>
+      <button class="icon-x" id="staffClose" aria-label="닫기">×</button>
+    </div>
+    <div class="staff-grid">
+      <div class="staff-list" id="staffList"></div>
+      <div class="staff-desk">
+        <div class="staff-visual" id="staffVisual"></div>
+        <div class="staff-chat" id="staffChat"></div>
+        <div class="staff-quick" id="staffQuick"></div>
+        <form class="staff-form" id="staffForm">
+          <input type="text" id="staffInput" autocomplete="off">
+          <button type="submit" class="btn crimson sm" id="staffSend">질문하기</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Product Detail Modal -->
+<div id="prodModal" hidden>
+  <div class="prod-card" id="prodCard"></div>
+</div>
+
+<script type="module" src="js/wake-app.js"></script>
+</body>
+</html>
