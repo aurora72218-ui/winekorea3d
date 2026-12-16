@@ -88,7 +88,7 @@ async function boot() {
   prog(20); await frame();
   campus = buildCampus(world, ctx);
   world.onEvening = on => campus.hub.setEvening(on);
-  world.updaters.add((dt, t) => { if (campus.root.visible) campus.update(dt, t); fp.update(dt); if (state.roomObj && state.room !== 'campus') state.roomObj.update?.(dt, t); ripple(dt); });
+  world.updaters.add((dt, t) => { dt = Math.max(0, dt); if (campus.root.visible) campus.update(dt, t); fp.update(dt); if (state.roomObj && state.room !== 'campus') state.roomObj.update?.(dt, t); ripple(dt); });
   prog(70); await frame();
   state.room = 'campus'; state.roomObj = campus.room; lighting(campus.room);
   world.controls.enabled = true; world.controls.autoRotate = true; world.controls.autoRotateSpeed = .35;

@@ -187,43 +187,16 @@ export function buildCampus(world, ctx) {
   };
 }
 
-function buildGate() {
-  const g = new THREE.Group();
-  const stone = new THREE.MeshStandardMaterial({ map: T.stoneTexture(), roughness: .9, color: '#e9e2d6' });
-  const gold = std('#d4a94f', { metalness: .9, roughness: .28 });
-  const iron = std('#1c1a1c', { metalness: .7, roughness: .35 });
-  const crimson = std('#8e0b22', { roughness: .45, metalness: .15 });
-  for (const s of [-1, 1]) {
-    g.add(at(box(1.5, 5.4, 1.5, stone), s * 4.7, 2.7, 0), at(box(1.8, .35, 1.8, gold), s * 4.7, 5.55, 0));
-    const lamp = new THREE.Mesh(new THREE.SphereGeometry(.32, 16, 12), new THREE.MeshStandardMaterial({ color: '#fff4dc', emissive: '#ffcf8a', emissiveIntensity: 1.6 })); lamp.position.set(s * 4.7, 6.05, 0); g.add(lamp);
-    // side stone walls with clipped hedge on top
-    const wl = s < 0 ? 10.4 : 10.4; const cx = s * (5.45 + wl / 2);
-    g.add(at(box(wl, 1.5, .8, stone), cx, .75, 0));
-    const hedge = box(wl, .7, .9, std('#3f7a2c', { map: T.forestTexture(), roughness: 1 })); at(hedge, cx, 1.85, 0); g.add(hedge);
-  }
-  // lintel with WAKEKOREA lettering (both faces)
-  const lintel = new RoundedBoxGeometry(11.4, 1.25, .9, 3, .12); const lm = new THREE.Mesh(lintel, crimson); lm.position.y = 6.6; lm.castShadow = true; g.add(lm);
-  g.add(at(box(11.6, .12, 1, gold), 0, 5.95, 0), at(box(11.6, .12, 1, gold), 0, 7.25, 0));
-  for (const face of [1, -1]) {
-    const tp = T.textPlane('WAKEKOREA', .78, { font: `900 160px ${FONT}`, color: '#f6d98d', stroke: '#3a0a14', strokeW: 6 });
-    tp.position.set(0, 6.6, face * .47); tp.rotation.y = face > 0 ? 0 : Math.PI; g.add(tp);
-  }
-  // crown emblem
-  const crown = new THREE.Mesh(new THREE.OctahedronGeometry(.45), gold); crown.position.set(0, 7.75, 0); g.add(crown);
-  // wrought-iron double gate leaves that swing open
-  const leaves = [];
-  for (const s of [-1, 1]) {
-    const pivot = new THREE.Group(); pivot.position.set(s * 3.95, 0, 0); g.add(pivot);
-    const leaf = new THREE.Group(); leaf.position.x = -s * 1.975; pivot.add(leaf);
-    leaf.add(at(box(3.95, .1, .08, iron), 0, .35, 0), at(box(3.95, .1, .08, iron), 0, 3.2, 0), at(box(3.95, .08, .08, iron), 0, 1.8, 0));
-    for (let i = 0; i < 13; i++) { const x = -1.9 + i * .317; const h = 3.4 + Math.sin((i / 12) * Math.PI) * .45 * (s > 0 ? 1 : 1); leaf.add(at(cyl(.025, .025, h, iron, 6), x, h / 2 + .1, 0)); const f = new THREE.Mesh(new THREE.ConeGeometry(.06, .18, 8), gold); f.position.set(x, h + .18, 0); leaf.add(f); }
-    const medal = new THREE.Mesh(new THREE.TorusGeometry(.42, .05, 8, 28), gold); medal.position.set(-s * .2 * 0 + s * -0.3, 1.85, .05); leaf.add(medal);
-    leaves.push({ pivot, s });
-  }
-  let open = 0, target = 0;
-  return { group: g, open() { target = 1; }, close() { target = 0; }, update(dt) { open += (target - open) * Math.min(1, dt * 1.6); leaves.forEach(({ pivot, s }) => pivot.rotation.y = -s * open * 1.75); crown.rotation.y += dt * .8; } };
-}
+function glbShadows(s) { s.traverse(o => { if (o.isMesh) { const tr = o.material?.transparent; o.castShadow = !tr; o.receiveShadow = true; if (tr) { o.material.depthWrite = false; o.renderOrder = 2; } } }); return s; }
 
+function buildGate() {
+  // modelled in Blender (scratch/build_wake_buildings.py → wake_gate.glb); the two leaves swing open on their hinge nodes
+  const g = new THREE.Group(); let leaves = [];
+  let crown = null;
+  glb('wake_gate', s => { g.add(glbShadows(s)); leaves = [['GateLeaf_L', -1], ['GateLeaf_R', 1]].map(([n, sd]) => ({ pivot: s.getObjectByName(n), s: sd })).filter(l => l.pivot); });
+  let open = 0, target = 0;
+  return { group: g, open() { target = 1; }, close() { target = 0; }, update(dt) { open += (target - open) * Math.min(1, dt * 1.6); leaves.forEach(({ pivot, s }) => pivot.rotation.y = -s * open * 1.75); } };
+}
 function banner(x, z) {
   const g = new THREE.Group(); g.position.set(x, 0, z);
   g.add(at(cyl(.06, .06, 6.2, std('#cfcfcf', { metalness: .8, roughness: .3 }), 8), 0, 3.1, 0));
@@ -262,43 +235,24 @@ function makeBeacon(zone, b, ctx) {
 const _v = new THREE.Vector3();
 
 function showroomPavilion() {
+  // Blender model (showroom_pavilion.glb) + live 7-language fascia sign
   const g = new THREE.Group();
-  const W = 18, D = 13, H = 6.2;
-  g.add(at(box(W + 1, .4, D + 1, std('#e9e4dc', { roughness: .6 })), 0, .2, 0));
-  // warm glowing "interior" seen through the glass: arched niches
-  const inner = new THREE.Mesh(new THREE.BoxGeometry(W - .6, H - .6, D - .6), [0, 1, 2, 3, 4, 5].map(i => new THREE.MeshBasicMaterial({ side: THREE.BackSide, toneMapped: false, map: canvasTex(512, 256, (gg, w, h) => { const gr = gg.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#f6e3cf'); gr.addColorStop(1, '#c9a27a'); gg.fillStyle = gr; gg.fillRect(0, 0, w, h); if (i !== 2 && i !== 3) for (let k = 0; k < 5; k++) { const x = 30 + k * 96; gg.fillStyle = '#fff4e2'; gg.beginPath(); gg.moveTo(x, h - 20); gg.lineTo(x, 90); gg.arc(x + 38, 90, 38, Math.PI, 0); gg.lineTo(x + 76, h - 20); gg.fill(); gg.fillStyle = '#b5122d'; for (let s = 0; s < 3; s++) gg.fillRect(x + 14, 120 + s * 38, 48, 22); } }) })));
-  inner.position.y = H / 2 + .4; g.add(inner);
-  const glass = new THREE.MeshPhysicalMaterial({ color: '#dfe8ee', roughness: .05, metalness: .1, transmission: .25, transparent: true, opacity: .32 });
-  const shell = new THREE.Mesh(new THREE.BoxGeometry(W, H, D), glass); shell.position.y = H / 2 + .4; g.add(shell);
-  const frameM = std('#2a1a1e', { metalness: .6, roughness: .35 });
-  for (let x = -W / 2; x <= W / 2 + .01; x += 3) for (const z of [-D / 2, D / 2]) g.add(at(box(.12, H, .12, frameM), x, H / 2 + .4, z));
-  for (let z = -D / 2; z <= D / 2 + .01; z += 3.25) for (const x of [-W / 2, W / 2]) g.add(at(box(.12, H, .12, frameM), x, H / 2 + .4, z));
-  // roof slab + gold fascia, crimson portal on the west (road) side
-  g.add(at(box(W + 3, .5, D + 3, std('#f3efe8')), 0, H + .65, 0), at(box(W + 3.1, .22, D + 3.1, std('#d4a94f', { metalness: .9, roughness: .3 })), 0, H + .35, 0));
-  const portal = new THREE.Group(); portal.position.set(-W / 2 - .2, 0, 0); g.add(portal);
-  const cm = std('#a3102a', { roughness: .4, metalness: .2 });
-  portal.add(at(box(.9, 5.2, .9, cm), 0, 2.6 + .4, -2.2), at(box(.9, 5.2, .9, cm), 0, 2.6 + .4, 2.2), at(box(1, .9, 5.3, cm), 0, 5.6, 0));
-  const sg = dyn(plane(9.5, 1.4), () => label(Z().zones.showroom.title, { color: ZONE_COLOR.showroom, icon: ZONE_ICON.showroom, w: 1300, h: 190 })); sg.position.set(-.56, 7.4, 0); sg.rotation.y = -Math.PI / 2; portal.add(sg);
+  glb('showroom_pavilion', s => g.add(glbShadows(s)));
+  const sg = dyn(plane(9.5, 1.3), () => label(Z().zones.showroom.title, { color: ZONE_COLOR.showroom, icon: ZONE_ICON.showroom, w: 1300, h: 180 })); sg.position.set(-10.66, 6.95, 0); sg.rotation.y = -Math.PI / 2; g.add(sg);
   const L = new THREE.PointLight('#ffd9b0', 60, 26, 1.6); L.position.set(0, 4, 0); g.add(L);
   return g;
 }
-
 function csPavilion(updaters) {
+  // Blender model (cs_pavilion.glb) + Mani hologram and live sign
   const g = new THREE.Group();
-  const glass = new THREE.MeshPhysicalMaterial({ color: '#e9e2ff', roughness: .05, transmission: .3, transparent: true, opacity: .35 });
-  g.add(at(cyl(4.8, 4.8, .3, std('#efeaf6'), 40), 0, .15, 0));
-  g.add(at(new THREE.Mesh(new THREE.CylinderGeometry(4.3, 4.3, 4, 40, 1, true), glass), 0, 2.3, 0));
-  g.add(at(cyl(5.2, 5.2, .45, std('#f6f3fb'), 40), 0, 4.5, 0));
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(5.2, .1, 8, 60), new THREE.MeshBasicMaterial({ color: '#b9a4ff', toneMapped: false })); ring.rotation.x = Math.PI / 2; ring.position.y = 4.3; g.add(ring);
-  // Mani hologram inside
-  const mani = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 2), new THREE.MeshBasicMaterial({ map: img('assets/mascot/mani_wave.png'), transparent: true, toneMapped: false, side: THREE.DoubleSide, depthWrite: false }));
-  mani.position.set(0, 2.2, 0); g.add(mani);
-  const cone = new THREE.Mesh(new THREE.ConeGeometry(1.1, 2.2, 32, 1, true), new THREE.MeshBasicMaterial({ color: '#b9a4ff', transparent: true, opacity: .14, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending })); cone.position.y = 1.4; cone.rotation.x = Math.PI; g.add(cone);
-  const sg = dyn(plane(8, 1.3), () => label(Z().zones.cs.title, { color: ZONE_COLOR.cs, icon: ZONE_ICON.cs, w: 1300, h: 200 })); sg.position.set(-5.3, 5.4, 0); sg.rotation.y = -Math.PI / 2; g.add(sg);
-  updaters.push((dt, t) => { mani.position.y = 2.2 + Math.sin(t * 1.6) * .12; mani.rotation.y = Math.sin(t * .5) * .6 - Math.PI / 2; });
+  glb('cs_pavilion', s => g.add(glbShadows(s)));
+  const mani = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.9), new THREE.MeshBasicMaterial({ map: img('assets/mascot/mani_wave.png'), transparent: true, toneMapped: false, side: THREE.DoubleSide, depthWrite: false }));
+  mani.position.set(0, 2.0, 0); mani.renderOrder = 3; g.add(mani);
+  const cone = new THREE.Mesh(new THREE.ConeGeometry(1, 2.4, 32, 1, true), new THREE.MeshBasicMaterial({ color: '#b9a4ff', transparent: true, opacity: .14, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending })); cone.position.y = 1.9; cone.rotation.x = Math.PI; g.add(cone);
+  const sg = dyn(plane(8, 1.25), () => label(Z().zones.cs.title, { color: ZONE_COLOR.cs, icon: ZONE_ICON.cs, w: 1300, h: 200 })); sg.position.set(-5.45, 5.75, 0); sg.rotation.y = -Math.PI / 2; g.add(sg);
+  updaters.push((dt, t) => { mani.position.y = 2.0 + Math.sin(t * 1.6) * .12; mani.rotation.y = Math.sin(t * .5) * .6 - Math.PI / 2; });
   return g;
 }
-
 // ------------------------------------------------------------------ interiors
 let slot = 0;
 function newRoom(id, world) { const room = { id, group: new THREE.Group(), origin: new THREE.Vector3(40000 + (slot++) * 700, 0, 0), doors: [], spots: [], blockers: [], bounds: [-5, 5, -5, 5], spawn: [0, 0, 0], updaters: [] }; room.group.position.copy(room.origin); world.scene.add(room.group); return room; }

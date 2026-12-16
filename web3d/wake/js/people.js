@@ -124,7 +124,8 @@ export function makeWalker(points, opt = {}) {
   const api = {
     group: person.group, person,
     update(dt, t) {
-      u = (u + dt * v / L) % 1;
+      dt = Math.max(0, dt || 0); // first rAF frame can report a negative delta
+      u = ((u + dt * v / L) % 1 + 1) % 1;
       const p = curve.getPointAt(u), tg = curve.getTangentAt(u, tmp);
       person.group.position.set(p.x, opt.y || 0, p.z);
       person.group.rotation.y = Math.atan2(tg.x, tg.z);
