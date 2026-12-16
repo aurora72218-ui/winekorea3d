@@ -133,6 +133,7 @@ export function buildHub(world) {
   const sign = T.textPlane('와 인 코 리 아', 3.6, { font: '900 200px Pretendard Variable, Malgun Gothic, sans-serif', color: '#fbfbf7', stroke: '#2b2b2b', strokeW: 14 });
   sign.position.set(-14, 10.9, 7.6); main.add(sign);
   const signBack = sign.clone(); signBack.material = sign.material.clone(); signBack.material.color = new THREE.Color('#888'); signBack.position.z -= .25; main.add(signBack);
+  api.signs = { main: sign, mainBack: signBack }; // exposed so other sites (e.g. WakeKorea 3D) can relabel the campus
   // turrets
   const turret = (x, z, r, h, ch) => { const t = new THREE.Group(); at(t, x, 0, z); t.add(at(cyl(r, r, h, white, 20), 0, h / 2, 0)); t.add(at(cyl(0, r * 1.25, ch, dark, 20), 0, h + ch / 2, 0)); main.add(t); return t; };
   turret(-1.8, 12.4, .9, 7.4, 3.2); turret(11.8, 12.4, .9, 7.4, 3.2); turret(-4.6, 7.4, 1.2, 10, 5.6);
@@ -180,7 +181,7 @@ export function buildHub(world) {
     api.litWindows.push(glass);
     for (let x = -12; x <= 12; x += 4) { acad.add(at(new THREE.Mesh(new THREE.PlaneGeometry(3, 2.8), glass), x, 2.4, 8.02)); acad.add(at(new THREE.Mesh(new THREE.PlaneGeometry(3, 2.8), glass), x, 6.4, 8.02)); }
     const s = T.textPlane('WINE ACADEMY · 아카데미동', 1.2, { font: '800 90px Pretendard Variable, Malgun Gothic, sans-serif', color: '#f3e3c0' });
-    s.position.set(0, 8.4, 8.1); acad.add(s);
+    s.position.set(0, 8.4, 8.1); acad.add(s); api.signs.academy = s;
     acad.add(at(box(8, 3.2, 3, std('#2a2a30')), 0, 1.6, 9.2));
   }
 
@@ -231,7 +232,7 @@ export function buildHub(world) {
     const rPhoto = new THREE.Mesh(new THREE.PlaneGeometry(11.2, 3.3), new THREE.MeshBasicMaterial({ map: T.photoTexture('restaurant'), toneMapped: false, side: THREE.DoubleSide }));
     rPhoto.position.set(0, 1.75, -4.2); rest.add(rPhoto);
     const rSign = T.textPlane('포도 덩굴 레스토랑', .95, { font: '800 80px Pretendard Variable, Malgun Gothic, sans-serif', color: '#fff', stroke: '#2a0a14', strokeW: 10 });
-    rSign.position.set(0, 4.3, 4.5); rest.add(rSign);
+    rSign.position.set(0, 4.3, 4.5); rest.add(rSign); api.signs.rest = rSign;
   }
 
   // ---------- rail line + 국악와인열차 (concept 5) ----------
@@ -500,7 +501,7 @@ function buildRail(root) {
   // park so that the locomotive sits at the station end
   state.s = uStation * L + trainLen / 2; state.target = state.s; place();
   const api = {
-    curve, train, cars, stationPos: sp.clone(), L, uStation,
+    curve, train, cars, stationPos: sp.clone(), L, uStation, signs: [sign, signB],
     leadPos: () => cars[0].getWorldPosition(new THREE.Vector3()),
     leadDir: () => new THREE.Vector3(0, 0, 1).applyQuaternion(cars[0].quaternion),
     // run from far west to the station (기획서: 노선도 → 출발 애니 → 도착)
