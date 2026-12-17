@@ -95,6 +95,8 @@ async function boot() {
   world.jumpTo([150, 120, 230], [-6, 0, 22]);
   world.start();
   prog(100); $('#startRow').hidden = false;
+  // Auto-open the translucent "비움 · 채움 · 깨움" brand film right when the site opens (non-destructive, replayable anytime!)
+  if (!new URLSearchParams(location.search).has('qa')) openVisionFilm({ nextHub: false, onLaunch: true });
 }
 setTimeout(boot, 0); // after every module-level binding below is initialised
 
@@ -109,8 +111,8 @@ async function start(voice) {
   $('#topbar').classList.add('on'); $('#tabs').classList.add('on'); $('#mascot').hidden = false;
   enterCampus(GATE_SPAWN, true);
   state.busy = false; setZone('campus', false);
-  // Show the "비움 · 채움 · 깨움" brand video first, then guide straight into the category selection hub!
-  openVisionFilm({ nextHub: true });
+  // After the opening video on launch and the gate opening, present the Category Selection Hub directly!
+  openCatHub();
 }
 
 // ------------------------------------------------------------------ rooms & movement
@@ -648,17 +650,20 @@ const FILM_CAPS = {
   de: ['01 Leeren · Sanfte Reinigung mit dem 5-Organ-Detox-System', '02 Füllen · Neue Kraft durch 30 Jahre Fermentations-Bio', '03 Erwecken · Ein strahlendes Morgen mit WAKEKOREA'],
   it: ['01 Svuotare · Depurazione dolce con il Detox 5 Organi', '02 Nutrire · Energia vitale da 30 anni di fermentazione bio', '03 Risvegliare · Un domani luminoso con WAKEKOREA'],
 };
-let visionNextHub = false;
-function openVisionFilm({ nextHub = false } = {}) {
+let visionNextHub = false, visionOnLaunch = false;
+function openVisionFilm({ nextHub = false, onLaunch = false } = {}) {
   visionNextHub = nextHub;
+  visionOnLaunch = onLaunch;
   stopMani();
   const modal = $('#visionModal'), v = $('#visVideo');
   const caps = FILM_CAPS[state.lang] || FILM_CAPS.ko;
   $('#visBadge').textContent = `🎬 WAKEKOREA · ${Z().show.led[0]}`;
-  $('#visNext').textContent = nextHub ? (state.lang === 'ko' ? '카테고리 선택으로 이동 →' : 'Choose Category →') : (state.lang === 'ko' ? '닫기' : 'Close');
+  $('#visNext').textContent = onLaunch
+    ? (state.lang === 'ko' ? '웨이크코리아 3D 입장하기 →' : 'Enter WAKEKOREA 3D →')
+    : nextHub ? (state.lang === 'ko' ? '카테고리 선택으로 이동 →' : 'Choose Category →') : (state.lang === 'ko' ? '닫기' : 'Close');
   $('#visCap').textContent = caps[0];
   v.currentTime = 0;
-  v.muted = !state.voiceOn;
+  v.muted = onLaunch ? true : !state.voiceOn;
   $('#visMute').textContent = v.muted ? '🔇 Muted' : '🔊 Sound';
   v.ontimeupdate = () => {
     const idx = v.currentTime < 4.7 ? 0 : v.currentTime < 9.3 ? 1 : 2;
@@ -671,6 +676,7 @@ function openVisionFilm({ nextHub = false } = {}) {
 function closeVisionFilm(goHub = false) {
   const v = $('#visVideo'); v.pause();
   $('#visionModal').hidden = true;
+  if (visionOnLaunch) { visionOnLaunch = false; return; }
   if (goHub) openCatHub();
 }
 function openCatHub() {

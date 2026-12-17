@@ -559,14 +559,124 @@ export function decorateRoom(id, room, ctx) {
   if (id === 'cafe') { // tea lounge guests
     [[-4, -2], [4, -2], [-4, 2.5], [0, 2.5]].forEach(([x, z], i) => { seatAround(g, x, z, i % 2 ? 2 : 3, .9, .45, { slots: 4, start: Math.PI / 4 * 0 }).forEach(p => add(p.update)); add(steam(g, x + .2, .9, z, 3)); });
   }
-  if (id === 'hall') { // academy: WAKE screen, presenter and attendees
-    room.zone.group.traverse(o => { const p = o.geometry?.parameters; if (o.isMesh && p && Math.abs(p.width - 5.2) < .01 && Math.abs(p.height - 2.6) < .01) dyn(o, () => board({ w: 1040, h: 520, kicker: 'WAKE BUSINESS ACADEMY', title: Z().zones.academy.title, lines: TT().academyModules.map(m => `${m.step} · ${m.title}`), accent: '#f0b429' })); });
-    const pr = makePerson({ top: '#1d1d1f', bottom: '#1d1d1f' }).setPose('present'); pr.group.position.set(2.6, .35, -7.5); g.add(pr.group); add(pr.update); room.wakeSpawn = [9.6, 7.2, .5];
-    const x0 = -11.6; let k = 0;
-    for (let r = 0; r < 3; r++) for (let c = 0; c < 15; c++) {
-      const cx = x0 + .65 + c * 1.5 + (c >= 7.5 ? .5 : 0) - .25, cz = -5.6 + r * 1.25;
-      for (const dx of [-.33, .33]) { if (((k++ * 37) % 10) > 6) continue; const p = makePerson().setPose('listen'); p.sitAt(.45); p.state.pose = 'listen'; p.group.position.set(cx + dx, 0, cz + .55); p.group.rotation.y = Math.PI; g.add(p.group); add(p.update); }
+  if (id === 'hall') { // academy: 50 students at 2-3 person seminar tables + "비움·채움·깨움" placard + 3-color product side banners
+    // Replace default chairs/desks with custom 2-3 person seminar tables for 50 students
+    room.zone.set({ hall: 'L', layout: 'lecture', people: 0 });
+    room.zone.group.traverse(o => {
+      const p = o.geometry?.parameters;
+      if (o.isMesh && p && Math.abs(p.width - 5.2) < .01 && Math.abs(p.height - 2.6) < .01) {
+        dyn(o, () => board({ w: 1040, h: 520, kicker: 'WAKE BUSINESS ACADEMY', title: Z().zones.academy.title, lines: TT().academyModules.map(m => `${m.step} · ${m.title}`), accent: '#f0b429' }));
+      }
+    });
+    // Presenter on stage
+    const pr = makePerson({ top: '#1d1d1f', bottom: '#1d1d1f' }).setPose('present');
+    pr.group.position.set(2.6, .35, -7.5); g.add(pr.group); add(pr.update);
+
+    // Overhead Placard (플랭카드): "비움 · 채움 · 깨움"
+    const placard = dyn(plane(12.4, 1.05), () => canvasTex(1600, 140, (gg, w, h) => {
+      const gr = gg.createLinearGradient(0, 0, w, 0);
+      gr.addColorStop(0, '#0f766e'); gr.addColorStop(.5, '#9f1239'); gr.addColorStop(1, '#b45309');
+      gg.fillStyle = gr; rr(gg, 4, 4, w - 8, h - 8, 22); gg.fill();
+      gg.strokeStyle = '#f3d48c'; gg.lineWidth = 5; gg.stroke();
+      gg.fillStyle = '#fff9ee'; fit(gg, Z().show.led[0], w - 120, 900, 74, 32);
+      gg.textAlign = 'center'; gg.textBaseline = 'middle';
+      gg.fillText(Z().show.led[0], w / 2, h / 2 + 2);
+    }));
+    placard.position.set(0, 3.68, -8.55); g.add(placard);
+
+    // 5 rows × 4 wide 2-3 person tables (2 + 3 + 3 + 2 = 10 students/row × 5 rows = 50 students!)
+    const deskTopM = std('#d8c09e', { roughness: .42 });
+    const skirtM = std('#5c1426', { roughness: .75 });
+    const legM = std('#2b2b30', { metalness: .6, roughness: .4 });
+    const chairM = std('#7a1b33', { roughness: .65 });
+    const noteM = std('#faf6ef', { roughness: .8 });
+    const bottleM = new THREE.MeshPhysicalMaterial({ color: '#cceeff', roughness: .1, transmission: .6, transparent: true, opacity: .7 });
+    const tableCols = [
+      { cx: -7.8, w: 2.1, seats: 2 },
+      { cx: -2.7, w: 3.1, seats: 3 },
+      { cx: 2.7, w: 3.1, seats: 3 },
+      { cx: 7.8, w: 2.1, seats: 2 },
+    ];
+    for (let r = 0; r < 5; r++) {
+      const cz = -4.6 + r * 2.15;
+      for (const col of tableCols) {
+        // 2-3 person seminar table with front modesty skirt & legs
+        g.add(
+          at(box(col.w, .06, .72, deskTopM), col.cx, .75, cz),
+          at(box(col.w - .08, .48, .05, skirtM), col.cx, .49, cz - .32),
+          at(box(.06, .74, .64, legM), col.cx - col.w / 2 + .08, .37, cz),
+          at(box(.06, .74, .64, legM), col.cx + col.w / 2 - .08, .37, cz)
+        );
+        // Seat 2 or 3 students neatly at each table
+        for (let s = 0; s < col.seats; s++) {
+          const sx = col.cx + (s - (col.seats - 1) / 2) * .96;
+          // Chair (seat + backrest + legs)
+          g.add(
+            at(box(.46, .06, .44, chairM), sx, .45, cz + .56),
+            at(box(.46, .48, .06, chairM), sx, .71, cz + .77),
+            at(box(.04, .45, .04, legM), sx - .19, .22, cz + .38),
+            at(box(.04, .45, .04, legM), sx + .19, .22, cz + .38),
+            at(box(.04, .45, .04, legM), sx - .19, .22, cz + .74),
+            at(box(.04, .45, .04, legM), sx + .19, .22, cz + .74)
+          );
+          // Notebook & water bottle on desk
+          g.add(at(box(.28, .015, .21, noteM), sx, .79, cz + .05));
+          if ((r + s) % 2 === 0) g.add(at(cyl(.028, .028, .16, bottleM, 10), sx + .22, .86, cz - .12));
+          // Seated listening student
+          const p = makePerson().setPose('listen');
+          p.sitAt(.46); p.state.pose = 'listen';
+          p.group.position.set(sx, 0, cz + .55);
+          p.group.rotation.y = Math.PI;
+          g.add(p.group); add(p.update);
+        }
+      }
     }
+
+    // Side Standing Banners: 3 distinct color-coded products (Image + Title ONLY!) on both Left & Right walls
+    const bannerSpecs = [
+      { pid: 'cleanzyme', bg1: '#0b4f4a', bg2: '#072a28', accent: '#2dd4bf', z: -4.2 },
+      { pid: 'blackzyme', bg1: '#7f102c', bg2: '#360715', accent: '#fb7185', z: 0.4 },
+      { pid: 'wake_x100', bg1: '#92400e', bg2: '#3b1906', accent: '#fbbf24', z: 5.0 },
+    ];
+    const standM = std('#2b2b30', { metalness: .8, roughness: .3 });
+    for (const side of [-1, 1]) {
+      const bx = side * 12.2;
+      const rotY = -side * Math.PI / 2;
+      for (const bs of bannerSpecs) {
+        const prod = PRODUCTS.find(x => x.id === bs.pid);
+        if (!prod) continue;
+        const bg = new THREE.Group(); bg.position.set(bx, 0, bs.z); bg.rotation.y = rotY; g.add(bg);
+        // Aluminum standing banner frame
+        bg.add(at(box(1.36, .08, .38, standM), 0, .04, 0), at(box(1.32, 2.52, .05, standM), 0, 1.38, -.03));
+        // Distinct colored banner backing
+        const backMat = new THREE.MeshBasicMaterial({
+          toneMapped: false,
+          map: canvasTex(512, 1024, (gg, w, h) => {
+            const gr = gg.createLinearGradient(0, 0, 0, h);
+            gr.addColorStop(0, bs.bg1); gr.addColorStop(1, bs.bg2);
+            gg.fillStyle = gr; gg.fillRect(0, 0, w, h);
+            gg.strokeStyle = bs.accent; gg.lineWidth = 14; gg.strokeRect(14, 14, w - 28, h - 28);
+            gg.fillStyle = bs.accent; gg.fillRect(14, 14, w - 28, 28);
+            gg.fillRect(14, h - 42, w - 28, 28);
+          })
+        });
+        bg.add(at(new THREE.Mesh(new THREE.PlaneGeometry(1.24, 2.44), backMat), 0, 1.38, .005));
+        // Real product photo (clean square hero inside banner)
+        const pPhoto = new THREE.Mesh(new THREE.PlaneGeometry(1.02, 1.08), new THREE.MeshBasicMaterial({ map: img(productImg(prod)), toneMapped: false }));
+        pPhoto.position.set(0, 1.72, .02); bg.add(pPhoto);
+        // Product title ONLY (dynamic 7-language!)
+        const pTitle = dyn(plane(1.12, .38), () => canvasTex(640, 200, (gg, w, h) => {
+          gg.fillStyle = 'rgba(0,0,0,.38)'; rr(gg, 8, 12, w - 16, h - 24, 24); gg.fill();
+          gg.strokeStyle = bs.accent; gg.lineWidth = 5; gg.stroke();
+          gg.fillStyle = '#fff9f0'; fit(gg, prod.name[LANG] || prod.name.ko, w - 56, 900, 62, 24);
+          gg.textAlign = 'center'; gg.textBaseline = 'middle';
+          gg.fillText(prod.name[LANG] || prod.name.ko, w / 2, h / 2 + 2);
+        }));
+        pTitle.position.set(0, .82, .025); bg.add(pTitle);
+        world_click(ctx, pPhoto, () => ctx.openProduct(prod));
+      }
+    }
+    room.wakeSpawn = [0, 7.6, 0];
   }
   const inner = room.update;
   room.update = (dt, t) => { inner?.(dt, t); for (const u of room.wakeUpd) u(dt, t); };
