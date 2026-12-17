@@ -118,6 +118,41 @@
 
 <div id="prodModal" hidden><div class="prod-card" id="prodCard"></div></div>
 
+<!-- Opening & Vision Hall "비움 · 채움 · 깨움" Brand Film Modal -->
+<div id="visionModal" hidden>
+  <div class="vis-shell">
+    <div class="vis-head">
+      <span class="vis-badge" id="visBadge">🎬 WAKEKOREA · 비움 · 채움 · 깨움</span>
+      <button class="icon-x" id="visClose" aria-label="close">×</button>
+    </div>
+    <div class="vis-stage">
+      <video id="visVideo" src="wake/assets/video/wake-vision.mp4" playsinline controls></video>
+      <div class="vis-cap" id="visCap"></div>
+    </div>
+    <div class="vis-foot">
+      <button class="btn pill sm" id="visMute">🔊 Sound</button>
+      <button class="btn crimson" id="visNext">카테고리 선택으로 이동 →</button>
+    </div>
+  </div>
+</div>
+
+<!-- Category Entry Hub (shown right after Brand Film or anytime from header) -->
+<div id="catHub" hidden>
+  <div class="cat-shell">
+    <div class="cat-head">
+      <div>
+        <h2 id="catTitle">WAKEKOREA 3D 카테고리</h2>
+        <p id="catSub">원하는 공간을 선택해 바로 입장하세요</p>
+      </div>
+      <div style="display:flex;gap:6px;align-items:center">
+        <button class="btn pill sm" id="catReplay">🎬 비움·채움·깨움 영상</button>
+        <button class="icon-x" id="catClose" aria-label="close">×</button>
+      </div>
+    </div>
+    <div class="cat-grid" id="catGrid"></div>
+  </div>
+</div>
+
 <script type="module" src="wake/js/wake-main.js"></script>
 </body>
 </html>

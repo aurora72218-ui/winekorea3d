@@ -119,15 +119,19 @@ def build_gate():
             for dy in (-.22, .22): cube((.05, .05, .6), (x + dx, dy, 6.02), IRON())
         cylinder(.34, .22, (x, 0, 6.38), IRON(), 4, r2=.02, rot=(0, 0, math.pi / 4))
         sphere(.06, (x, 0, 6.55), GOLD())
-        # side wall + coping + hedge + planter
+        # side wall + stone balustrade posts + rhythmic individual boxwood topiaries (no stretched hedge!)
         wl = 10.4; cx = s * (5.45 + wl / 2)
-        cube((wl, .85, 1.35), (cx, 0, .675), STONE(), .03)
-        cube((wl + .1, 1.0, .14), (cx, 0, 1.42), STONE_D(), .02)
-        hedge((wl - .2, .8, .8), (cx, 0, 1.92), HEDGE())
+        cube((wl, .82, 1.3), (cx, 0, .65), STONE(), .03)
+        cube((wl + .1, .98, .15), (cx, 0, 1.38), STONE_D(), .02)
+        for p_idx in range(4):
+            px = s * (6.4 + p_idx * 2.8)
+            cube((.52, .96, 1.65), (px, 0, .825), STONE_D(), .02)
+            sphere(.68, (px, .02, 2.05), HEDGE(), 18, scale=(1.0, 1.0, 1.08))
+            sphere(.44, (px, .02, 2.75), HEDGE(), 16)
         for k in (-1, 1):
             px = cx + k * 3.2
-            cylinder(.42, .55, (px, -.9, .28), STONE_D(), 24, bevel=.02)
-            sphere(.5, (px, -.9, .95), HEDGE(), 16, scale=(1, 1, 1.15))
+            cylinder(.42, .55, (px, -.95, .28), STONE_D(), 24, bevel=.02)
+            sphere(.48, (px, -.95, .92), HEDGE(), 16, scale=(1, 1, 1.12))
     # lintel: crimson beam with gold trims and raised 3D lettering on both faces
     cube((11.6, 1.0, 1.25), (0, 0, 6.65), CRIMSON(), .1, 4)
     for z in (5.98, 7.32): cube((11.8, 1.1, .12), (0, 0, z), GOLD(), .03)

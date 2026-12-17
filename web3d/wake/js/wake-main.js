@@ -77,7 +77,7 @@ const ctx = {
   world,
   go: (to, from) => go(mapDoor(to, from), from),
   info: (t, x) => say(`${t} · ${x}`, 4200), showWine() {}, openToast() {}, toastTexture: null, onRail() {},
-  goZone: z => goZone(z), openProduct: p => openProduct(p), openStaff: r => openStaff(r), openCS: listen => openCS(listen),
+  goZone: z => goZone(z), openProduct: p => openProduct(p), openStaff: r => openStaff(r), openCS: listen => openCS(listen), openVisionFilm: opts => openVisionFilm(opts),
 };
 let campus;
 
@@ -104,11 +104,13 @@ async function start(voice) {
   world.controls.autoRotate = false; cine();
   // establishing shot → front view of the WAKEKOREA gate with the château behind it
   state.busy = true;
-  await world.flyTo([-8, 7.5, 66], [-8, 3.6, 18], 3.4, { arc: .08 });
-  campus.gate.open(); await sleep(1100);
+  await world.flyTo([-8, 5.2, 54], [-8, 3.2, 16], 2.6, { arc: .05 });
+  campus.gate.open(); await sleep(900);
   $('#topbar').classList.add('on'); $('#tabs').classList.add('on'); $('#mascot').hidden = false;
-  enterCampus(GATE_SPAWN, true); fp.target = new THREE.Vector3(-8, 0, 22);
-  state.busy = false; setZone('campus', true);
+  enterCampus(GATE_SPAWN, true);
+  state.busy = false; setZone('campus', false);
+  // Show the "비움 · 채움 · 깨움" brand video first, then guide straight into the category selection hub!
+  openVisionFilm({ nextHub: true });
 }
 
 // ------------------------------------------------------------------ rooms & movement
@@ -251,10 +253,10 @@ function setZone(zone, speak) {
   if (zone === 'detox') A.push(['room', `🛏 ${roomName('room')}`], ['sauna', `♨ ${roomName('sauna')}`], ['drawer', `◎ ${Z().detox.title}`]);
   if (zone === 'academy') A.push(['drawer', TT().btnAcademy]);
   if (zone === 'showroom') A.push(['drawer', `✦ ${TT().nav[2]}`], ['shop', `🛒 ${TT().nav[3]}`]);
-  if (zone === 'vision') A.push(['drawer', `◆ ${Z().vision.title}`], ['staff:docent', TT().staffRoles[0].icon + ' ' + TT().staffRoles[0].name]);
+  if (zone === 'vision') A.push(['film', '🎬 비움·채움·깨움'], ['drawer', `◆ ${Z().vision.title}`], ['staff:docent', TT().staffRoles[0].icon + ' ' + TT().staffRoles[0].name]);
   if (zone === 'cs') A.push(['cs', Z().cs.mic], ['staff:docent', TT().btnStaff]);
   if (zone === 'train') A.push(['watch', Z().train.watch], ['board', Z().train.board]);
-  if (zone === 'campus') A.push(['mode', state.mode === 'aerial' ? ui.walk : ui.aerial], ['staff:docent', TT().btnStaff]);
+  if (zone === 'campus') A.push(['film', '🎬 비움·채움·깨움'], ['cathub', '🗂 카테고리'], ['mode', state.mode === 'aerial' ? ui.walk : ui.aerial]);
   if (state.room !== 'campus' && zone !== 'campus') A.push(['campus', `⌂ ${ui.toCampus}`]);
   $('#rbActions').innerHTML = A.map(([k, l]) => `<button class="btn ${k === 'cs' || k === 'board' ? 'crimson' : 'pill'} sm" data-act="${k}">${l}</button>`).join('');
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('active', b.dataset.zone === zone));
@@ -266,6 +268,8 @@ $('#rbActions').onclick = e => {
   const k = e.target.closest('[data-act]')?.dataset.act; if (!k) return;
   if (['footbath', 'cafe', 'room', 'sauna'].includes(k)) { if (state.room === 'campus') { const zone = ZONE_OF[k]; const b = BEACONS[zone === 'healing' ? 'healing' : zone]; state.busy = true; fp.disable(); cine(); world.flyTo([b.door[0] + (b.x - b.door[0]) * 1.4, 2.4, b.door[1] + (b.z - b.door[1]) * 1.4], [b.door[0], 1.6, b.door[1]], 1.4, { arc: .05 }).then(() => fadeShow(k, 'campus')).then(() => state.busy = false); } else go(k); return; }
   if (k === 'drawer') return renderDrawer(state.zone);
+  if (k === 'film') return openVisionFilm({ nextHub: false });
+  if (k === 'cathub') return openCatHub();
   if (k === 'shop') return window.open('https://www.wakekor.co.kr/kr/shopping/shopping.php', '_blank', 'noopener');
   if (k.startsWith('staff:')) return openStaff(k.slice(6));
   if (k === 'cs') return openCS(true);
@@ -536,6 +540,65 @@ function showRoute(k) {
   el.querySelector('[data-act2="watch"]').onclick = () => { if (!state.busy) trainCinematic(); };
   el.querySelector('[data-act2="board"]').onclick = () => { if (state.busy) return; el.hidden = true; state.busy = true; fadeShow('platform', 'campus').then(() => state.busy = false); };
 }
+
+// ------------------------------------------------------------------ Opening Brand Film ("비움 · 채움 · 깨움") → Category Entry Hub
+const FILM_CAPS = {
+  ko: ['01 비움 · 오장 해독으로 몸의 부담을 부드럽게 비웁니다', '02 채움 · 30년 발효 바이오 제품으로 활력을 채웁니다', '03 깨움 · WAKEKOREA와 함께 빛나는 내일을 깨웁니다'],
+  en: ['01 Empty · Gently cleanse with our 5-Organ Detox System', '02 Fill · Nourish vitality with 30-year fermented bio products', '03 Awaken · Awaken a brighter tomorrow with WAKEKOREA'],
+  ja: ['01 空ける · 五臓デトックスで体の負担をやさしく空ける', '02 満たす · 30年の発酵バイオ製品で活力を満たす', '03 目覚める · WAKEKOREAと輝く明日を目覚めさせる'],
+  'zh-TW': ['01 排空 · 透過五臟排毒溫和釋放身體負擔', '02 滋養 · 以三十年發酵生技產品充沛每日活力', '03 喚醒 · 與 WAKEKOREA 一起喚醒閃耀明天'],
+  fr: ['01 Vider · Purifier en douceur grâce à la Détox 5 Organes', '02 Remplir · Nourrir la vitalité par 30 ans de fermentation', '03 Éveiller · Éveiller un demain lumineux avec WAKEKOREA'],
+  de: ['01 Leeren · Sanfte Reinigung mit dem 5-Organ-Detox-System', '02 Füllen · Neue Kraft durch 30 Jahre Fermentations-Bio', '03 Erwecken · Ein strahlendes Morgen mit WAKEKOREA'],
+  it: ['01 Svuotare · Depurazione dolce con il Detox 5 Organi', '02 Nutrire · Energia vitale da 30 anni di fermentazione bio', '03 Risvegliare · Un domani luminoso con WAKEKOREA'],
+};
+let visionNextHub = false;
+function openVisionFilm({ nextHub = false } = {}) {
+  visionNextHub = nextHub;
+  stopMani();
+  const modal = $('#visionModal'), v = $('#visVideo');
+  const caps = FILM_CAPS[state.lang] || FILM_CAPS.ko;
+  $('#visBadge').textContent = `🎬 WAKEKOREA · ${Z().show.led[0]}`;
+  $('#visNext').textContent = nextHub ? (state.lang === 'ko' ? '카테고리 선택으로 이동 →' : 'Choose Category →') : (state.lang === 'ko' ? '닫기' : 'Close');
+  $('#visCap').textContent = caps[0];
+  v.currentTime = 0;
+  v.muted = !state.voiceOn;
+  $('#visMute').textContent = v.muted ? '🔇 Muted' : '🔊 Sound';
+  v.ontimeupdate = () => {
+    const idx = v.currentTime < 4.7 ? 0 : v.currentTime < 9.3 ? 1 : 2;
+    $('#visCap').textContent = caps[idx];
+  };
+  v.onended = () => closeVisionFilm(visionNextHub);
+  modal.hidden = false;
+  v.play().catch(() => { v.muted = true; $('#visMute').textContent = '🔇 Muted'; v.play().catch(() => {}); });
+}
+function closeVisionFilm(goHub = false) {
+  const v = $('#visVideo'); v.pause();
+  $('#visionModal').hidden = true;
+  if (goHub) openCatHub();
+}
+function openCatHub() {
+  const z = Z().zones;
+  $('#catTitle').textContent = state.lang === 'ko' ? 'WAKEKOREA 3D · 어디로 들어가 볼까요?' : 'WAKEKOREA 3D · Choose a Zone';
+  $('#catSub').textContent = state.lang === 'ko' ? '회사소개·제품·오장 해독·아카데미·고객센터 중 원하는 카테고리를 선택하세요' : 'Select any category to enter directly';
+  $('#catReplay').textContent = state.lang === 'ko' ? '🎬 비움·채움·깨움 영상 다시보기' : '🎬 Replay Brand Film';
+  $('#catGrid').innerHTML = ZONE_ORDER.filter(id => id !== 'campus').map(id => `
+    <button class="cat-card" data-cat="${id}" style="--c:${ZONE_COLOR[id]}">
+      <div class="cc-top"><span>${ZONE_ICON[id]}</span><span>${z[id].short} · ${z[id].title}</span></div>
+      <div class="cc-sub">${z[id].sub}</div>
+    </button>`).join('');
+  $('#catHub').hidden = false;
+}
+$('#visMute').onclick = () => { const v = $('#visVideo'); v.muted = !v.muted; $('#visMute').textContent = v.muted ? '🔇 Muted' : '🔊 Sound'; };
+$('#visNext').onclick = () => closeVisionFilm(visionNextHub);
+$('#visClose').onclick = () => closeVisionFilm(false);
+$('#catClose').onclick = () => { $('#catHub').hidden = true; if (state.voiceOn) playMani('campus'); };
+$('#catReplay').onclick = () => { $('#catHub').hidden = true; openVisionFilm({ nextHub: true }); };
+$('#catGrid').onclick = e => {
+  const c = e.target.closest('[data-cat]')?.dataset.cat;
+  if (!c) return;
+  $('#catHub').hidden = true;
+  goZone(c);
+};
 
 // ------------------------------------------------------------------ misc UI
 function closeOverlays() { $('#drawer').classList.remove('on'); $('#prodModal').hidden = true; $('#route').hidden = true; }

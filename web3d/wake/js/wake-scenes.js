@@ -137,8 +137,25 @@ export function buildCampus(world, ctx) {
   if (S?.rest) { const a = dyn(plane(12, 1.3), () => label(roomName('footbath') + ' · ' + roomName('cafe'), { color: ZONE_COLOR.healing, icon: ZONE_ICON.healing, w: 1300, h: 140 })); a.position.copy(S.rest.position); S.rest.parent.add(a); S.rest.visible = false; }
   for (const s of rail.signs || []) { const a = dyn(plane(17, 1.8), () => label(Z().zones.train.title, { color: ZONE_COLOR.train, icon: ZONE_ICON.train, w: 1500, h: 160 })); a.position.copy(s.position); a.rotation.copy(s.rotation); s.parent.add(a); s.visible = false; }
 
+  // ---- fix horizontally stretched 88m flat facade plane so the real 3D ivy-stone château walls & windows read cleanly
+  root.traverse(o => {
+    const p = o.geometry?.parameters;
+    if (o.isMesh && p && Math.abs(p.width - 88) < 1 && Math.abs(p.height - 7.2) < .5) o.visible = false;
+  });
+
   // ---- WAKEKOREA main gate (front view: gate + château behind it)
   const gate = buildGate(); gate.group.position.set(-8, 0, 30); extra.add(gate.group); updaters.push(gate.update);
+  // Crisp 3D cypress avenue framing both sides of the entrance approach (prevents flat/stretched side feel)
+  const trunkM = std('#5a4030', { roughness: .9 }), cypM = std('#2d6126', { roughness: .92, flatShading: true });
+  const lampGlass = new THREE.MeshStandardMaterial({ color: '#fff4dc', emissive: '#ffcf8a', emissiveIntensity: 1.5 });
+  for (const z of [37, 45, 53]) {
+    for (const x of [-15.2, -.8]) {
+      extra.add(at(cyl(.14, .18, 1.4, trunkM, 8), x, .7, z));
+      const cone = new THREE.Mesh(new THREE.ConeGeometry(1.1, 4.6, 10), cypM); cone.position.set(x, 3.6, z); cone.castShadow = true; extra.add(cone);
+      const lx = x < -8 ? -12.6 : -3.4;
+      extra.add(at(cyl(.07, .09, 2.4, std('#222'), 8), lx, 1.2, z), at(new THREE.Mesh(new THREE.SphereGeometry(.17, 12, 8), lampGlass), lx, 2.48, z));
+    }
+  }
   // welcome carpet + banners in front of the château portico
   const carpet = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 36), std('#9a1028', { roughness: .9 })); carpet.rotation.x = -Math.PI / 2; carpet.position.set(5, .07, 6); carpet.receiveShadow = true; extra.add(carpet);
   for (const [x, z] of [[-1, -9], [11, -9], [-1, 8], [11, 8]]) extra.add(banner(x, z));
@@ -314,8 +331,19 @@ function buildVision(ctx) {
     const k = dyn(plane(3.0, .9), () => label(Z().vision.keys[i], { color: '#e8c46f', icon: '★', w: 900, h: 260 }));
     k.position.set(x, 3.6, z); k.lookAt(0, 3.6, 0); g.add(k);
   });
-  // real WineKorea front photo by the entrance
+  // real WineKorea front photo + glowing 16:9 "비움·채움·깨움" Cinema Screen (clickable for fullscreen with audio!)
   const ph = photoPanel('main_front', 2.6); ph.position.set(-6.6, 2.4, 9.6); ph.rotation.y = Math.PI * .82; g.add(ph);
+  const vid = document.createElement('video');
+  vid.src = 'wake/assets/video/wake-vision.mp4'; vid.loop = true; vid.muted = true; vid.playsInline = true; vid.crossOrigin = 'anonymous';
+  vid.play().catch(() => {});
+  const vTex = new THREE.VideoTexture(vid); vTex.colorSpace = THREE.SRGBColorSpace;
+  const vFrame = new THREE.Group(); vFrame.position.set(6.8, 2.75, 9.2); vFrame.rotation.y = -Math.PI * .82; g.add(vFrame);
+  vFrame.add(at(box(5.0, 2.95, .14, std('#1d0810', { metalness: .5, roughness: .3 })), 0, 0, -.08));
+  const vScr = new THREE.Mesh(new THREE.PlaneGeometry(4.7, 2.64), new THREE.MeshBasicMaterial({ map: vTex, toneMapped: false }));
+  vFrame.add(vScr);
+  world_click(ctx, vScr, () => ctx.openVisionFilm?.({ nextHub: false }));
+  const vCap = dyn(plane(4.2, .45), () => label('🎬 ' + TT().detoxHero.slice(0, 26), { color: '#e8c46f', icon: '▶', w: 1100, h: 120 }));
+  vCap.position.set(0, -1.72, .05); vFrame.add(vCap);
   // visitors
   for (const [x, z, ry, pose] of [[-3.2, 5, 2.6, 'browse'], [3.6, 4.2, -2.5, 'stand'], [-5.6, -1.5, 1.6, 'browse'], [2, 7.5, 3.1, 'stand']]) { const p = makePerson().setPose(pose); p.group.position.set(x, 0, z); p.group.rotation.y = ry; g.add(p.group); room.updaters.push(p.update); }
   g.add(new THREE.HemisphereLight('#ffeedd', '#3a1018', 1.3));
