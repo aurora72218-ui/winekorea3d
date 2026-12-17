@@ -291,18 +291,26 @@ $('#mascotBtn').onclick = () => { const b = $('#mascotBubble'); b.hidden = !b.hi
 $('#mascotClose').onclick = () => { stopMani(); $('#mascotBubble').hidden = true; setPose('idle'); };
 $('#mascotSpeak').onclick = () => { state.voiceOn = true; syncVoice(); playMani(state.zone, true); };
 $('#mascotNext').onclick = () => { const tips = Z().zones[state.zone].tips; state.tipIdx = (state.tipIdx + 1) % tips.length; $('#mascotText').textContent = tips[state.tipIdx]; setPose(state.tipIdx % 2 ? 'cheer' : 'talk'); };
-// Mani speaking free-form answers (help desk) with the browser's neural voice for the language
-function maniSay(text) {
-  if (!('speechSynthesis' in window) || !state.voiceOn) return;
-  maniAudio.pause(); speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text.replace(/[①②③④⑤⑥⑦]/g, ''));
-  const code = STT_LANG[state.lang]; u.lang = code;
-  const vs = speechSynthesis.getVoices(), base = code.slice(0, 2).toLowerCase();
-  const cand = vs.filter(v => v.lang.replace('_', '-').toLowerCase() === code.toLowerCase()).concat(vs.filter(v => v.lang.toLowerCase().startsWith(base)));
-  u.voice = cand.find(v => /SunHi|Heami|Yuna|Nanami|Haruka|HsiaoChen|HsiaoYu|Ana|Jenny|Aria|Zira|Denise|Hedda|Katja|Elsa|Isabella|female|Google/i.test(v.name)) || cand[0] || null;
-  u.pitch = 1.6; u.rate = 1.05;
-  u.onstart = () => setPose('talk'); u.onend = () => setPose('cheer');
-  speechSynthesis.speak(u);
+// Mani speaking Help Desk answers using the EXACT same neural fairy voice MP3 model (Gemini Leda KO + Azure Neural 6 langs)
+function playManiCS(key, fallbackText) {
+  stopMani();
+  maniPlaying = true;
+  setPose('talk');
+  $('#mascotSpeak').textContent = TT().maniStop;
+  maniAudio.src = `wake/assets/audio/cs/${state.lang}/${key}.mp3?v=1`;
+  maniAudio.onended = () => { maniPlaying = false; $('#mascotSpeak').textContent = TT().maniSpeak; setPose('cheer'); };
+  maniAudio.onerror = () => {
+    maniPlaying = false;
+    $('#mascotSpeak').textContent = TT().maniSpeak;
+    // Fallback only if static MP3 fails to load
+    if ('speechSynthesis' in window && fallbackText) {
+      const u = new SpeechSynthesisUtterance(fallbackText.replace(/[①②③④⑤⑥⑦]/g, ''));
+      u.lang = STT_LANG[state.lang]; u.pitch = 1.45; u.rate = 1.04;
+      u.onstart = () => setPose('talk'); u.onend = () => setPose('cheer');
+      speechSynthesis.speak(u);
+    }
+  };
+  maniAudio.play().catch(() => { maniPlaying = false; $('#mascotSpeak').textContent = TT().maniSpeak; });
 }
 
 // ------------------------------------------------------------------ language (UI + 3D signs + door labels + voices)
@@ -387,13 +395,14 @@ function answerQ(q, role) {
   const a = TT().answers, b = Z().answers2;
   for (const [key, re, zone] of KW) if (re.test(q)) {
     const text = key === 'product' ? a.product : key === 'company' ? a.company : (a[key] || b[key]);
-    return { text, zone };
+    return { key, text, zone };
   }
   const roleMap = { academy: a.academy, metrics: a.metrics, expand: a.expand, pref: a.pref, events: a.events };
-  return { text: (role && roleMap[role]) || b.fallback, zone: null };
+  if (role && roleMap[role]) return { key: role, text: roleMap[role], zone: null };
+  return { key: 'fallback', text: b.fallback, zone: null };
 }
 
-// ------------------------------------------------------------------ voice help desk: free STT (Web Speech API → Whisper in-browser fallback) + Mani answers
+// ------------------------------------------------------------------ voice help desk: free STT (Web Speech API → Whisper in-browser fallback) + Mani neural voice
 let rec = null, listening = false, recStop = null, whisper = null;
 function renderCSText() {
   const c = Z().cs; $('#csTitle').textContent = c.title; $('#csSub').textContent = c.sub; $('#csInput').placeholder = c.typePh; $('#csSend').textContent = c.send;
@@ -408,44 +417,85 @@ function csStatus(t) { $('#csStatus').textContent = t || ''; }
 function handleQuestion(q) {
   q = (q || '').trim(); if (!q) { csStatus(''); return; }
   csMsg('user', q); csStatus(Z().cs.thinking);
-  setTimeout(() => { const ans = answerQ(q); csMsg('ai', ans.text, ans.zone); csStatus(''); state.voiceOn = true; syncVoice(); maniSay(ans.text); }, 450);
+  const ans = answerQ(q);
+  // Play Mani's exact neural voice immediately inside the user-gesture / recognition callback
+  setTimeout(() => {
+    csMsg('ai', ans.text, ans.zone);
+    csStatus('');
+    state.voiceOn = true; syncVoice();
+    playManiCS(ans.key, ans.text);
+  }, 180);
 }
 function openCS(listenNow = false, preset = '') {
   $('#csModal').hidden = false; renderCSText();
-  if (!$('#csChat').children.length) csMsg('ai', Z().answers2.hello);
+  const isFirst = !$('#csChat').children.length;
+  if (isFirst) csMsg('ai', Z().answers2.hello);
   if (preset) handleQuestion(preset);
   else if (listenNow) toggleMic();
+  else if (isFirst && state.voiceOn) playManiCS('hello', Z().answers2.hello);
 }
 function micUI(on) { listening = on; $('#csMic').classList.toggle('on', on); renderCSText(); if (on) setPose('wave'); }
 async function toggleMic() {
   if (listening) { try { rec ? rec.stop() : recStop?.(); } catch {} return; }
+  // Stop Mani's audio first so the microphone never hears Mani's own voice
+  stopMani();
+  csStatus('');
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (SR && !state.forceWhisper) {
-    let finalText = '';
-    rec = new SR(); rec.lang = STT_LANG[state.lang]; rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
-    rec.onresult = e => { let txt = ''; for (const r of e.results) txt += r[0].transcript; csStatus('“' + txt + '”'); if (e.results[e.results.length - 1].isFinal) finalText = txt; };
-    rec.onerror = e => { if (e.error === 'not-allowed') csStatus(Z().cs.denied); else if (['network', 'service-not-allowed', 'language-not-supported'].includes(e.error)) { state.forceWhisper = true; csStatus(Z().cs.unsupported); } };
-    rec.onend = () => { micUI(false); rec = null; if (finalText) handleQuestion(finalText); else if (state.forceWhisper) toggleMic(); };
-    try { rec.start(); micUI(true); } catch { micUI(false); }
+    let finalText = '', lastTranscript = '', switchedToWhisper = false;
+    rec = new SR();
+    rec.lang = STT_LANG[state.lang];
+    rec.interimResults = true;
+    rec.continuous = false;
+    rec.maxAlternatives = 1;
+    rec.onresult = e => {
+      let txt = '';
+      for (const r of e.results) txt += r[0].transcript;
+      lastTranscript = txt.trim();
+      if (lastTranscript) csStatus('“' + lastTranscript + '”');
+      if (e.results[e.results.length - 1].isFinal) finalText = lastTranscript;
+    };
+    rec.onerror = e => {
+      if (e.error === 'not-allowed' || e.error === 'audio-capture') csStatus(Z().cs.denied);
+      else if (e.error === 'no-speech') csStatus(state.lang === 'ko' ? '목소리가 들리지 않았어요. 마이크를 다시 눌러 가까이서 말해 주세요!' : 'No speech detected — tap the mic and speak again!');
+      else if (['network', 'service-not-allowed', 'language-not-supported'].includes(e.error)) {
+        state.forceWhisper = true; switchedToWhisper = true; csStatus(Z().cs.unsupported);
+      }
+    };
+    rec.onend = () => {
+      micUI(false); rec = null;
+      const spoken = (finalText || lastTranscript).trim();
+      if (spoken) handleQuestion(spoken);
+      else if (switchedToWhisper) toggleMic();
+    };
+    try { rec.start(); micUI(true); } catch { micUI(false); state.forceWhisper = true; toggleMic(); }
     return;
   }
-  // Whisper (open-source, runs in the browser — no key, no cost)
+  // Free Whisper (open-source, runs in the browser — no key, no cost)
   csStatus(Z().cs.unsupported);
   const stream = await navigator.mediaDevices?.getUserMedia({ audio: true }).catch(() => null);
   if (!stream) { csStatus(Z().cs.denied); return; }
   const mr = new MediaRecorder(stream), chunks = [];
-  mr.ondataavailable = e => chunks.push(e.data);
+  mr.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
   mr.onstop = async () => {
     stream.getTracks().forEach(t => t.stop()); micUI(false); recStop = null;
     try {
-      if (!whisper) { csStatus(Z().cs.loadingModel); const { pipeline } = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.1.2'); whisper = await pipeline('automatic-speech-recognition', 'Xenova/whisper-tiny'); }
+      if (!whisper) {
+        csStatus(Z().cs.loadingModel);
+        const { pipeline } = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.1.2');
+        whisper = await pipeline('automatic-speech-recognition', 'Xenova/whisper-tiny');
+      }
       csStatus(Z().cs.thinking);
-      const ac = new AudioContext({ sampleRate: 16000 }); const ab = await ac.decodeAudioData(await new Blob(chunks).arrayBuffer());
+      const ac = new AudioContext({ sampleRate: 16000 });
+      const ab = await ac.decodeAudioData(await new Blob(chunks).arrayBuffer());
       const out = await whisper(ab.getChannelData(0), { language: WHISPER_LANG[state.lang], task: 'transcribe' });
-      handleQuestion(out.text);
+      const spoken = (out?.text || '').trim();
+      if (spoken) handleQuestion(spoken);
+      else csStatus(state.lang === 'ko' ? '음성을 인식하지 못했어요. 다시 말씀해 주세요!' : 'Could not hear clearly — please try again!');
     } catch (err) { csStatus(String(err).slice(0, 120)); }
   };
-  mr.start(); micUI(true); recStop = () => mr.stop(); setTimeout(() => { if (mr.state === 'recording') mr.stop(); }, 8000);
+  mr.start(); micUI(true); recStop = () => mr.stop();
+  setTimeout(() => { if (mr.state === 'recording') mr.stop(); }, 8000);
 }
 $('#csMic').onclick = toggleMic;
 $('#csClose').onclick = () => { $('#csModal').hidden = true; if (listening) toggleMic(); };
