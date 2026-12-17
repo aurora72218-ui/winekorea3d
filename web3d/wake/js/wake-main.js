@@ -262,6 +262,8 @@ function setZone(zone, speak) {
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('active', b.dataset.zone === zone));
   $('#mascotText').textContent = z.tips[0]; $('#mascotBubble').hidden = false;
   setPose(zone === 'campus' ? 'wave' : zone === 'detox' || zone === 'healing' ? 'cheer' : 'talk');
+  if (zone === 'vision') startVisionKinetic(speak && state.voiceOn);
+  else stopVisionKinetic();
   if (speak && state.voiceOn) playMani(zone);
 }
 $('#rbActions').onclick = e => {
@@ -284,11 +286,12 @@ const maniAudio = new Audio(); maniAudio.preload = 'none'; let maniPlaying = fal
 function setPose(p) { $('#mascotImg').src = `assets/mascot/mani_${p}.png`; if (state.room === 'cs') built.cs?.maniPose?.(p); }
 function stopMani() { maniAudio.pause(); maniPlaying = false; $('#mascotSpeak').textContent = TT().maniSpeak; if ('speechSynthesis' in window) speechSynthesis.cancel(); }
 function playMani(zone, toggle = false) {
-  if (toggle && maniPlaying) { stopMani(); setPose('idle'); return; }
+  if (toggle && maniPlaying) { stopMani(); stopVisionKinetic(); setPose('idle'); return; }
   stopMani(); maniPlaying = true; setPose('talk'); $('#mascotSpeak').textContent = TT().maniStop;
   maniAudio.src = `wake/assets/audio/${state.lang}/${zone}.mp3?v=2`;
   maniAudio.onended = () => { maniPlaying = false; $('#mascotSpeak').textContent = TT().maniSpeak; setPose('cheer'); };
   maniAudio.onerror = () => { maniPlaying = false; $('#mascotSpeak').textContent = TT().maniSpeak; };
+  if (zone === 'vision') startVisionKinetic(true);
   maniAudio.play().catch(() => { maniPlaying = false; $('#mascotSpeak').textContent = TT().maniSpeak; });
 }
 $('#mascotBtn').onclick = () => { const b = $('#mascotBubble'); b.hidden = !b.hidden; if (!b.hidden) { state.voiceOn = true; syncVoice(); playMani(state.zone); } else { stopMani(); setPose('idle'); } };
@@ -539,6 +542,100 @@ function showRoute(k) {
   $('#rtClose').onclick = () => el.hidden = true;
   el.querySelector('[data-act2="watch"]').onclick = () => { if (!state.busy) trainCinematic(); };
   el.querySelector('[data-act2="board"]').onclick = () => { if (state.busy) return; el.hidden = true; state.busy = true; fadeShow('platform', 'campus').then(() => state.busy = false); };
+}
+
+// ------------------------------------------------------------------ 3D Remotion-style Kinetic Typography ("비움 → 채움 → 깨움") synced to Mani
+const VK_WORDS = {
+  ko: [
+    { k: '01 · EMPTY', m: '비움', s: '몸의 부담을 부드럽게 비워내다', c: '#2dd4bf' },
+    { k: '02 · FILL', m: '채움', s: '30년 발효 바이오로 활력을 채우다', c: '#f43f5e' },
+    { k: '03 · AWAKEN', m: '깨움', s: 'WAKEKOREA와 빛나는 내일을 깨우다', c: '#f5c85c' },
+  ],
+  en: [
+    { k: '01 · DETOX', m: 'Empty', s: 'Gently clear away heaviness', c: '#2dd4bf' },
+    { k: '02 · BIO', m: 'Fill', s: 'Nourish with 30-year fermentation', c: '#f43f5e' },
+    { k: '03 · VISION', m: 'Awaken', s: 'Awaken a brighter tomorrow', c: '#f5c85c' },
+  ],
+  ja: [
+    { k: '01 · EMPTY', m: '空ける', s: '体の負担をやさしく空ける', c: '#2dd4bf' },
+    { k: '02 · FILL', m: '満たす', s: '30年の発酵バイオで満たす', c: '#f43f5e' },
+    { k: '03 · AWAKEN', m: '目覚める', s: '輝く明日を目覚めさせる', c: '#f5c85c' },
+  ],
+  'zh-TW': [
+    { k: '01 · EMPTY', m: '排空', s: '溫和釋放身體負擔', c: '#2dd4bf' },
+    { k: '02 · FILL', m: '滋養', s: '三十年發酵生技充沛活力', c: '#f43f5e' },
+    { k: '03 · AWAKEN', m: '喚醒', s: '與 WAKEKOREA 喚醒閃耀明天', c: '#f5c85c' },
+  ],
+  fr: [
+    { k: '01 · EMPTY', m: 'Vider', s: 'Purifier en douceur', c: '#2dd4bf' },
+    { k: '02 · FILL', m: 'Remplir', s: 'Nourrir par la fermentation', c: '#f43f5e' },
+    { k: '03 · AWAKEN', m: 'Éveiller', s: 'Éveiller un demain lumineux', c: '#f5c85c' },
+  ],
+  de: [
+    { k: '01 · EMPTY', m: 'Leeren', s: 'Sanft reinigen & befreien', c: '#2dd4bf' },
+    { k: '02 · FILL', m: 'Füllen', s: 'Kraft aus 30 Jahren Fermentation', c: '#f43f5e' },
+    { k: '03 · AWAKEN', m: 'Erwecken', s: 'Ein strahlendes Morgen wecken', c: '#f5c85c' },
+  ],
+  it: [
+    { k: '01 · EMPTY', m: 'Svuotare', s: 'Depurare con dolcezza', c: '#2dd4bf' },
+    { k: '02 · FILL', m: 'Nutrire', s: 'Energia da 30 anni di fermentazione', c: '#f43f5e' },
+    { k: '03 · AWAKEN', m: 'Risvegliare', s: 'Risvegliare un domani luminoso', c: '#f5c85c' },
+  ],
+};
+// Exact audio timestamps (seconds) when Mani says Empty / Fill / Awaken in vision.mp3
+const VK_CUES = {
+  ko: [4.2, 6.2, 8.2],
+  en: [4.6, 6.6, 8.6],
+  ja: [4.4, 6.4, 8.4],
+  'zh-TW': [3.9, 5.8, 7.7],
+  fr: [4.0, 5.9, 7.8],
+  de: [4.3, 6.3, 8.3],
+  it: [4.0, 5.9, 7.8],
+};
+let vkTimers = [], vkRaf = 0, vkShown = -1;
+
+function stopVisionKinetic() {
+  vkTimers.forEach(clearTimeout); vkTimers = [];
+  if (vkRaf) { cancelAnimationFrame(vkRaf); vkRaf = 0; }
+  vkShown = -1;
+  const el = $('#visionKinetic');
+  if (el) el.hidden = true;
+}
+function popVisionWord(idx) {
+  const list = VK_WORDS[state.lang] || VK_WORDS.ko;
+  const item = list[idx];
+  const stage = $('#visionKinetic'), w = $('#vkWord'), dot = $('#vkDot'), ring = $('#vkRing');
+  if (!item || !stage) return;
+  stage.hidden = false;
+  stage.style.setProperty('--vk-c', item.c);
+  $('#vkKicker').textContent = item.k;
+  $('#vkMain').textContent = item.m;
+  $('#vkSub').textContent = item.s;
+  // Reset animations cleanly for each sequential word
+  [w, dot, ring].forEach(el => { el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); });
+}
+function startVisionKinetic(syncAudio = false) {
+  stopVisionKinetic();
+  if (syncAudio) {
+    const cues = VK_CUES[state.lang] || VK_CUES.ko;
+    const watch = () => {
+      if (state.zone !== 'vision') { stopVisionKinetic(); return; }
+      const t = maniAudio.currentTime || 0;
+      for (let i = 0; i < cues.length; i++) {
+        if (t >= cues[i] && vkShown < i) {
+          vkShown = i;
+          popVisionWord(i);
+          if (i === 2) vkTimers.push(setTimeout(() => { if ($('#visionKinetic')) $('#visionKinetic').hidden = true; }, 2100));
+        }
+      }
+      if (vkShown < 2 && !maniAudio.ended) vkRaf = requestAnimationFrame(watch);
+    };
+    vkRaf = requestAnimationFrame(watch);
+  } else {
+    // Quiet mode: play the sequential 3D Remotion animation immediately on Vision Hall entry
+    [450, 2500, 4550].forEach((ms, i) => vkTimers.push(setTimeout(() => { if (state.zone === 'vision') popVisionWord(i); }, ms)));
+    vkTimers.push(setTimeout(() => { if ($('#visionKinetic')) $('#visionKinetic').hidden = true; }, 6700));
+  }
 }
 
 // ------------------------------------------------------------------ Opening Brand Film ("비움 · 채움 · 깨움") → Category Entry Hub
